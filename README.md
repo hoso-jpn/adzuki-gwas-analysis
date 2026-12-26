@@ -120,4 +120,4 @@ Plant Genetics x Bioinformatics x Physical AI
 
 ## ライセンス
 
-MIT License
+MIT License（[LICENSE](LICENSE)）
