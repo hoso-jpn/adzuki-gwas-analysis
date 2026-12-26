@@ -73,8 +73,19 @@ def _read_units(path: Path, *, validation: bool) -> dict[str, dict[str, str]]:
     return units
 
 
-def _effect(value: Any, unit: str) -> tuple[float, float, float]:
-    if not isinstance(value, dict) or set(value) != {"estimate", "lower95", "upper95", "unit"}:
+SELECTED_ALLELES = ("ref", "alt")
+
+
+def _effect(
+    value: Any, unit: str, *, extra: frozenset[str] = frozenset()
+) -> tuple[float, float, float]:
+    if not isinstance(value, dict) or set(value) != {
+        "estimate",
+        "lower95",
+        "upper95",
+        "unit",
+        *extra,
+    }:
         raise ValueError("effect requires estimate, 95% interval and unit")
     if value["unit"] != unit:
         raise ValueError("effect/phenotype unit mismatch")
@@ -99,6 +110,7 @@ def assess_evidence(
         "data_scope",
         "desired_direction",
         "effect_allele",
+        "selected_allele",
         "analyst_approved",
         "independence_basis",
         "minimum_samples",
@@ -121,6 +133,9 @@ def assess_evidence(
         raise ValueError("trait evidence uses a different candidate/design/assembly/allele version")
     if meta["effect_allele"] != design["alt"]:
         raise ValueError("trait evidence effect must be explicitly normalized to genomic ALT")
+    if meta["selected_allele"] not in SELECTED_ALLELES:
+        # Never guess which allele a selection rule kept; ALT is not a default.
+        raise ValueError("selected_allele must be declared explicitly as ref or alt")
     if meta["data_scope"] not in ("synthetic", "customer", "public"):
         raise ValueError("unknown evidence scope")
     if type(meta["analyst_approved"]) is not bool or meta["desired_direction"] not in (
@@ -148,8 +163,17 @@ def assess_evidence(
         raise ValueError("trait evidence does not match the supplied input data")
     if meta["analysis_run_sha256"] != hashes["analysis_run"]:
         raise ValueError("external analysis run record checksum mismatch")
-    association = _effect(meta["association_effect"], meta["trait_unit"])
-    utility = _effect(meta["selection_contrast"], meta["trait_unit"])
+    alt_association = _effect(meta["association_effect"], meta["trait_unit"])
+    contrast = meta["selection_contrast"]
+    utility = _effect(contrast, meta["trait_unit"], extra=frozenset({"selected_allele"}))
+    if contrast["selected_allele"] != meta["selected_allele"]:
+        raise ValueError("selection_contrast was measured for a different selected allele")
+    # association_effect is per ALT dosage; re-express it per dose of the selected allele.
+    association = (
+        alt_association
+        if meta["selected_allele"] == "alt"
+        else (-alt_association[0], -alt_association[2], -alt_association[1])
+    )
     reasons = []
     if meta["discovery_dataset_id"] == meta["validation_dataset_id"] or set(discovery) & set(
         validation
@@ -213,7 +237,14 @@ def assess_evidence(
         ),
         "n_biological_samples": len(validation),
         "n_families": len(set(validation_families)),
+        "selected_allele": meta["selected_allele"],
         "association_effect": meta["association_effect"],
+        "selected_allele_association_effect": {
+            "estimate": association[0],
+            "lower95": association[1],
+            "upper95": association[2],
+            "unit": meta["trait_unit"],
+        },
         "selection_contrast": meta["selection_contrast"],
     }
 
@@ -279,6 +310,7 @@ def run_trait_review(
             "trait_utility": "not_assessed",
             "simulated_trait_utility": "",
             "reasons": "no_trait_evidence",
+            "selected_allele": "",
             "target_population": design["target_population"],
             "trait": "",
             "environment": "",
@@ -297,6 +329,7 @@ def run_trait_review(
                         "trait_utility",
                         "simulated_trait_utility",
                         "reasons",
+                        "selected_allele",
                     )
                 }
             )
@@ -310,6 +343,7 @@ def run_trait_review(
             "trait_utility",
             "simulated_trait_utility",
             "reasons",
+            "selected_allele",
             "target_population",
             "trait",
             "environment",
