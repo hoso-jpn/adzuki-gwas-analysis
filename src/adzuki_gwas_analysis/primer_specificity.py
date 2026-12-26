@@ -38,6 +38,7 @@ def load_settings(path: Path) -> dict[str, Any]:
         "exact_3prime_bases",
         "min_product_bp",
         "max_product_bp",
+        "max_offtarget_product_bp",
         "max_hits_per_primer",
         "max_candidate_windows",
         "max_products_per_reaction",
@@ -60,7 +61,11 @@ def load_settings(path: Path) -> dict[str, Any]:
             raise ValueError("search limits require explicit nonnegative/positive integers")
     if settings["max_mismatches"] > 3 or not 1 <= settings["exact_3prime_bases"] <= 20:
         raise ValueError("mismatch/terminal-seed rule is outside supported range")
-    if settings["min_product_bp"] > settings["max_product_bp"]:
+    if not (
+        settings["min_product_bp"]
+        <= settings["max_product_bp"]
+        <= settings["max_offtarget_product_bp"]
+    ):
         raise ValueError("invalid product length range")
     thermo = settings["thermodynamics"]
     fields = {
@@ -150,7 +155,8 @@ def amplicons(
             if plus["strand"] != "+" or minus["strand"] != "-" or plus["end"] >= minus["start"]:
                 continue
             length = minus["end"] - plus["start"] + 1
-            if settings["min_product_bp"] <= length <= settings["max_product_bp"]:
+            # Off-target products are searched over a wider window than the design range.
+            if length <= settings["max_offtarget_product_bp"]:
                 first_hit, second_hit = (plus, minus) if first_role == second_role else (a, b)
                 identity = (
                     a["chr"],
@@ -263,6 +269,7 @@ def assess_design(
             for p in products
             if (p["chr"], p["start"], p["end"]) == (design["chr"], expected_start, expected_end)
             and (p["primer1_role"], p["primer2_role"]) == ("specific", "common")
+            and settings["min_product_bp"] <= p["product_bp"] <= settings["max_product_bp"]
             and p["primer1_start"] == int(design["specific_start"])
             and p["primer2_start"] == int(design["common_start"])
             and p["primer1_strand"] == design["strand"]

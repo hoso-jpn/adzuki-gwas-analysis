@@ -21,6 +21,8 @@ uv run --extra thermodynamics python -m adzuki_gwas_analysis.primer_specificity 
 
 各primerの正負両鎖について、3′側exact seedと許容mismatch数を使う**ungapped**検索を行う。
 予測ampliconは、内向きでprimer結合区間が重ならないpairを対象とする。
+標的外の産物は`max_offtarget_product_bp`までの長さを探し、設計の断片長範囲
+（`min_product_bp`〜`max_product_bp`）は意図した産物の判定にだけ使う。
 重なるprimer区間やprimer-dimer由来の産物をこのamplicon検索で網羅するとはしない。
 2 primerの向き・位置・距離からREF-specific+common、ALT-specific+commonの2反応を別々に評価する。
 各反応内で同一primerが2か所に結合するspecific/specific、common/commonの予測産物も検出する。

@@ -4,6 +4,7 @@
   "exact_3prime_bases": 3,
   "min_product_bp": 50,
   "max_product_bp": 500,
+  "max_offtarget_product_bp": 5000,
   "max_hits_per_primer": 1000,
   "max_candidate_windows": 200000,
   "max_products_per_reaction": 10000,
