@@ -1,4 +1,4 @@
-"""Run a bounded, dense quantitative-trait LMM on explicitly coded individual data."""
+"""Run a bounded, dense LMM (quantitative) or logistic GLMM (0/1) on explicit individual data."""
 
 from __future__ import annotations
 
@@ -16,7 +16,13 @@ from crop_gwas_evidence.external_summary import (
 )
 from crop_gwas_evidence.individual_inputs import load_config, load_individual_inputs
 from crop_gwas_evidence.kinship import kinship_for_chromosome, kinship_matrix
-from crop_gwas_evidence.mixed_model import ENGINE, fit_null, test_marker
+from crop_gwas_evidence.logistic_mixed_model import ENGINE as BINARY_ENGINE
+from crop_gwas_evidence.logistic_mixed_model import (
+    LogisticNullModel,
+    fit_null_logistic,
+    test_marker_logistic,
+)
+from crop_gwas_evidence.mixed_model import ENGINE, FloatArray, NullModel, fit_null, test_marker
 from crop_gwas_evidence.provenance import (
     finish_provenance,
     generation_environment,
@@ -27,6 +33,34 @@ from crop_gwas_evidence.provenance import (
 from crop_gwas_evidence.reference import load_reference_bundle
 from crop_gwas_evidence.summary_reporting import write_summary_artifacts
 from crop_gwas_evidence.tables import write_tsv
+
+BINARY_REPORT_TEXT = (
+    "Individual-level binary-trait GWAS was run with an experimental logistic mixed-model "
+    "score test (PQL null fit, kinship random effect). See model.json for the engine, kinship, "
+    "covariates and null-fit diagnostics. Effects are one-step log-odds approximations and "
+    "p-values use the 1-df normal approximation without saddlepoint correction. "
+    "Global kinship includes the tested markers and can cause proximal contamination. "
+)
+
+
+def _fit(
+    binary: bool, phenotype: FloatArray, covariates: FloatArray, kinship: FloatArray
+) -> NullModel | LogisticNullModel:
+    if binary:
+        return fit_null_logistic(phenotype, covariates, kinship)
+    return fit_null(phenotype, covariates, kinship)
+
+
+def _test(model: NullModel | LogisticNullModel, dosage: FloatArray) -> tuple[float, float, float]:
+    if isinstance(model, LogisticNullModel):
+        return test_marker_logistic(model, dosage)
+    return test_marker(model, dosage)
+
+
+def _null_summary(model: NullModel | LogisticNullModel) -> dict[str, Any]:
+    if isinstance(model, LogisticNullModel):
+        return {"random_effect_variance": model.tau, "null_reml_boundary": model.boundary}
+    return {"covariance_ratio": model.delta, "null_reml_boundary": model.boundary}
 
 
 def run_individual_gwas(
@@ -111,21 +145,21 @@ def run_individual_gwas(
                 pcs[:, col] *= -1
         eigenvalues = [float(v) for v in values[::-1][: config["n_pcs"]]]
         covariates = np.column_stack((covariates, pcs))
-    model = fit_null(data.phenotype, covariates, kinship)
+    binary = config["trait_type"] == "binary"
+    model = _fit(binary, data.phenotype, covariates, kinship)
     chromosome_models = {}
     loco_metadata = []
     if config["kinship_mode"] == "loco":
         chromosomes = [data.markers[index]["chr"] for index in retained]
         for chromosome in dict.fromkeys(chromosomes):
             local_k, n_background = kinship_for_chromosome(genotype, af, chromosomes, chromosome)
-            local_model = fit_null(data.phenotype, covariates, local_k)
+            local_model = _fit(binary, data.phenotype, covariates, local_k)
             chromosome_models[chromosome] = local_model
             loco_metadata.append(
                 {
                     "chromosome": chromosome,
                     "n_background_markers": n_background,
-                    "covariance_ratio": local_model.delta,
-                    "null_reml_boundary": local_model.boundary,
+                    **_null_summary(local_model),
                 }
             )
     meta = {
@@ -142,11 +176,12 @@ def run_individual_gwas(
             "trait_coding",
         )
     }
+    effect_scale = "log_odds" if binary else config["trait_unit"]
     meta.update(
-        test="null_REML_LMM_t_approximation",
+        test="PQL_logistic_GLMM_score" if binary else "null_REML_LMM_t_approximation",
         effect_type="beta",
-        effect_scale=config["trait_unit"],
-        standard_error_scale=config["trait_unit"],
+        effect_scale=effect_scale,
+        standard_error_scale=effect_scale,
         effect_strand="forward",
         target_effect_allele="ALT",
         sample_size_definition="analyzed_individuals_after_mean_imputation",
@@ -154,13 +189,16 @@ def run_individual_gwas(
             key: key for key in (*REQUIRED_COLUMNS, "effect_allele_frequency", "neg_log10_pvalue")
         },
     )
+    if binary:
+        # The score statistic is asymptotically chi-square with 1 df under the null model.
+        meta.update(chi_square_df=1, chi_square_basis="1-df score test of the logistic GLMM null")
     rows: list[dict[str, Any]] = []
     associations: list[dict[str, Any]] = []
     for offset, index in enumerate(retained):
         marker = data.markers[index]
         try:
             marker_model = chromosome_models.get(marker["chr"], model)
-            beta, se, logp = test_marker(marker_model, genotype[:, offset])
+            beta, se, logp = _test(marker_model, genotype[:, offset])
         except ValueError as exc:
             if str(exc) != "marker is collinear with covariates":
                 raise
@@ -187,7 +225,9 @@ def run_individual_gwas(
             row_number=index + 2,
             source_sha256=initial["genotypes"],
         )
-        row["pvalue_source"] = "individual_engine_log_t_tail"
+        row["pvalue_source"] = (
+            "individual_engine_log_normal_score_tail" if binary else "individual_engine_log_t_tail"
+        )
         rows.append(row)
         marker_qc[index]["status"] = "tested"
     if not rows:
@@ -210,6 +250,48 @@ def run_individual_gwas(
         clustering_distance=config["clustering_distance"],
         contig_order=contigs,
     )
+    is_global = config["kinship_mode"] == "global"
+    boundary = (
+        model.boundary if is_global else any(item["null_reml_boundary"] for item in loco_metadata)
+    )
+    engine_fields: dict[str, Any]
+    null_fields: dict[str, Any]
+    if isinstance(model, LogisticNullModel):
+        engine_fields = {
+            "engine": BINARY_ENGINE,
+            "status": "experimental",
+            "model": "logit P(y=1) = intercept + covariates + PC + beta*ALT_dosage + u; "
+            "u ~ N(0, tau K)",
+        }
+        null_fields = {
+            "null_fit": "PQL with average-information REML updates of tau (GMMAT formulation)",
+            "random_effect_variance": model.tau if is_global else None,
+            "null_reml_boundary": boundary,
+            "null_fit_iterations": model.iterations,
+            "n_cases": model.n_cases,
+            "n_controls": model.n_controls,
+            "effect": "one-step log-odds T/Var(T) from the score statistic; SE = 1/sqrt(Var(T))",
+            "pvalue": "two-sided 1-df score test, normal approximation; null covariance held "
+            "fixed; no saddlepoint correction",
+        }
+        engine_warnings = [
+            "experimental binary-trait engine; no saddlepoint correction for case/control "
+            "imbalance or low minor-allele counts",
+            "one-step log-odds effects are score approximations, not per-marker MLEs",
+        ]
+    else:
+        engine_fields = {
+            "engine": ENGINE,
+            "model": "y = intercept + covariates + PC + beta*ALT_dosage + u + e",
+        }
+        null_fields = {
+            "covariance_ratio": model.delta if is_global else None,
+            "ratio_bounds_log": [-12, 12],
+            "null_reml_boundary": boundary,
+            "residual_df": model.residual_df,
+            "pvalue": "two-sided t; covariance ratio fitted under null and held fixed",
+        }
+        engine_warnings = ["approximate covariance; no per-marker REML"]
     with output_transaction(output_dir) as stage:
         diagnostics = write_summary_artifacts(
             stage,
@@ -221,6 +303,7 @@ def run_individual_gwas(
             alpha=config["alpha"],
             fdr_level=config["fdr_level"],
             analysis_origin="individual_gwas",
+            origin_text=BINARY_REPORT_TEXT if binary else None,
         )
         write_tsv(stage / "association_results.tsv", associations[0].keys(), associations)
         write_tsv(stage / "marker_qc.tsv", marker_qc[0].keys(), marker_qc)
@@ -244,8 +327,7 @@ def run_individual_gwas(
             stage / "model.json",
             {
                 "schema_version": 1,
-                "engine": ENGINE,
-                "model": "y = intercept + covariates + PC + beta*ALT_dosage + u + e",
+                **engine_fields,
                 "kinship": (
                     "global VanRaden method 1: ZZ' / (2 sum(p*(1-p)))"
                     if config["kinship_mode"] == "global"
@@ -253,13 +335,7 @@ def run_individual_gwas(
                 ),
                 "exported_kinship_npy": "global K; LOCO K is reconstructed by chromosome exclusion",
                 "imputation": "per-marker observed-cohort mean ALT dosage",
-                "covariance_ratio": model.delta if config["kinship_mode"] == "global" else None,
-                "ratio_bounds_log": [-12, 12],
-                "null_reml_boundary": model.boundary
-                if config["kinship_mode"] == "global"
-                else any(item["null_reml_boundary"] for item in loco_metadata),
-                "residual_df": model.residual_df,
-                "pvalue": "two-sided t; covariance ratio fitted under null and held fixed",
+                **null_fields,
                 "covariate_transform": data.covariate_transform,
                 "phenotype_input": data.phenotype_input,
                 "n_pcs": config["n_pcs"],
@@ -273,7 +349,7 @@ def run_individual_gwas(
                 "loco_models": loco_metadata,
                 "commercial_validation": "not_assessed",
                 "warnings": [
-                    "approximate covariance; no per-marker REML",
+                    *engine_warnings,
                     "global K can cause proximal contamination"
                     if config["kinship_mode"] == "global"
                     else "LOCO excludes the test chromosome; commercial calibration pending",
@@ -292,7 +368,7 @@ def run_individual_gwas(
             environment=environment,
             families=[diagnostics["family"]],
             parameters={
-                "engine": ENGINE,
+                "engine": engine_fields["engine"],
                 "configuration": config,
                 "phenotype_input": data.phenotype_input,
                 "n_input": len(data.markers),

@@ -1,7 +1,8 @@
-"""One quantitative value per sample, explicit ALT dosage and trial covariates.
+"""One quantitative or 0/1 value per sample, explicit ALT dosage and trial covariates.
 
-The value is either a single observation or an explicitly declared line mean / BLUE whose
-averaging method and provenance are part of the configuration contract.
+A quantitative value is either a single observation or an explicitly declared line mean / BLUE
+whose averaging method and provenance are part of the configuration contract. A binary (0/1)
+value is always a single observation.
 """
 
 from __future__ import annotations
@@ -105,6 +106,28 @@ def _phenotype_summary(config: dict[str, Any]) -> dict[str, Any] | None:
     }
 
 
+TRAIT_TYPES = ("quantitative", "binary")
+#: Binary traits run only when this method is named explicitly (experimental, Issue #41).
+BINARY_METHODS = ("pql_logistic_glmm_score",)
+
+
+def _check_trait_type(config: dict[str, Any]) -> None:
+    if config["trait_type"] not in TRAIT_TYPES:
+        raise ValueError("trait_type must be 'quantitative' or 'binary'")
+    if config["trait_type"] == "quantitative":
+        if "binary_method" in config:
+            raise ValueError("binary_method applies only to trait_type = 'binary'")
+        return
+    if config.get("binary_method") not in BINARY_METHODS:
+        raise ValueError(
+            "binary traits require binary_method = 'pql_logistic_glmm_score' (experimental)"
+        )
+    if config.get("observation_design", DEFAULTS["observation_design"]) != (
+        "one_observation_per_sample"
+    ):
+        raise ValueError("binary traits require one 0/1 observation per sample")
+
+
 def load_config(path: Path, bundle: ReferenceBundle) -> dict[str, Any]:
     config = tomllib.loads(path.read_text())
     if type(config.get("schema_version")) is not int or config["schema_version"] != 1:
@@ -117,8 +140,9 @@ def load_config(path: Path, bundle: ReferenceBundle) -> dict[str, Any]:
         raise ValueError("data scope and confirmed permission are required")
     for key in TEXT_FIELDS:
         required_text(config, key)
-    if config["trait_type"] != "quantitative" or config["genotype_encoding"] != "ALT_0_1_2":
-        raise ValueError("v1 requires quantitative traits and explicit ALT_0_1_2 dosage")
+    _check_trait_type(config)
+    if config["genotype_encoding"] != "ALT_0_1_2":
+        raise ValueError("v1 requires explicit ALT_0_1_2 dosage")
     bundle.check_dataset(config["dataset_id"], config["reference"], config["assembly_id"])
     if config["species"] != bundle.species:
         raise ValueError("species mismatch")
@@ -131,6 +155,7 @@ def load_config(path: Path, bundle: ReferenceBundle) -> dict[str, Any]:
             "data_use_confirmed",
             "data_scope",
             "clustering_distance",
+            "binary_method",
             "phenotype_summary",
         }
     ):
@@ -233,11 +258,18 @@ def load_individual_inputs(
         for row in phenotype_rows.values()
     ):
         raise ValueError("mixed trait or phenotype unit")
-    y = np.array(
-        [float(phenotype_rows[identifier]["value"]) for identifier in sample_ids], dtype=float
-    )
-    if not np.isfinite(y).all() or len(np.unique(y)) < 3:
-        raise ValueError("phenotype must contain finite, varying quantitative observations")
+    if config["trait_type"] == "binary":
+        labels = [phenotype_rows[identifier]["value"] for identifier in sample_ids]
+        if any(label not in ("0", "1") for label in labels) or len(set(labels)) < 2:
+            raise ValueError("binary phenotype values must be literal 0/1 with both classes")
+        y = np.array([float(label) for label in labels], dtype=float)
+    else:
+        y = np.array(
+            [float(phenotype_rows[identifier]["value"]) for identifier in sample_ids],
+            dtype=float,
+        )
+        if not np.isfinite(y).all() or len(np.unique(y)) < 3:
+            raise ValueError("phenotype must contain finite, varying quantitative observations")
     phenotype_input = _observation_counts(phenotype_rows, sample_ids, config["phenotype_input"])
     variant_rows = _unique_rows(
         variants,
