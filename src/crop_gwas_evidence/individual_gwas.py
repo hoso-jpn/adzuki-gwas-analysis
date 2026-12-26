@@ -192,6 +192,16 @@ def run_individual_gwas(
         marker_qc[index]["status"] = "tested"
     if not rows:
         raise ValueError("no testable markers remain after covariate projection")
+    phenotype_warnings = []
+    if data.phenotype_input["observation_design"] == "line_mean":
+        phenotype_warnings.append(
+            "phenotype is a declared line mean/BLUE treated as one value per line; "
+            "stage-1 uncertainty is not propagated"
+        )
+        if not data.phenotype_input["equal_replication"]:
+            phenotype_warnings.append(
+                "unequal n_observations per line; residuals are not weighted by replication"
+            )
     contigs = [contig.name for contig in bundle.contigs]
     candidates = adjust_and_cluster(
         rows,
@@ -251,6 +261,7 @@ def run_individual_gwas(
                 "residual_df": model.residual_df,
                 "pvalue": "two-sided t; covariance ratio fitted under null and held fixed",
                 "covariate_transform": data.covariate_transform,
+                "phenotype_input": data.phenotype_input,
                 "n_pcs": config["n_pcs"],
                 "pc_eigenvalues": eigenvalues,
                 "seed": "not_applicable_no_stochastic_steps",
@@ -267,6 +278,7 @@ def run_individual_gwas(
                     if config["kinship_mode"] == "global"
                     else "LOCO excludes the test chromosome; commercial calibration pending",
                     "no real-cohort or Seedcore-01 validation performed",
+                    *phenotype_warnings,
                 ],
                 "configuration": config,
             },
@@ -282,6 +294,7 @@ def run_individual_gwas(
             parameters={
                 "engine": ENGINE,
                 "configuration": config,
+                "phenotype_input": data.phenotype_input,
                 "n_input": len(data.markers),
                 "n_tests": len(rows),
                 "n_excluded": len(excluded),

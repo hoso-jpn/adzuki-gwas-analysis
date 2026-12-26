@@ -1,11 +1,15 @@
-"""One quantitative observation per sample, explicit ALT dosage and trial covariates."""
+"""One quantitative value per sample, explicit ALT dosage and trial covariates.
+
+The value is either a single observation or an explicitly declared line mean / BLUE whose
+averaging method and provenance are part of the configuration contract.
+"""
 
 from __future__ import annotations
 
 import itertools
 import math
 import tomllib
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -49,6 +53,56 @@ DEFAULTS: dict[str, Any] = {
     "ploidy": 2,
     "observation_design": "one_observation_per_sample",
 }
+OBSERVATION_DESIGNS = ("one_observation_per_sample", "line_mean")
+#: Stage-1 summaries accepted as the per-line phenotype. BLUPs are deliberately excluded:
+#: they are shrunk toward the mean, and a second shrinkage by the GWAS LMM biases effects.
+AVERAGING_METHODS = ("arithmetic_mean", "blue")
+PHENOTYPE_SUMMARY_TEXT = ("summary_model", "software", "source_reference")
+PHENOTYPE_SUMMARY_FIELDS = (
+    "averaging_method",
+    *PHENOTYPE_SUMMARY_TEXT,
+    "source_sha256",
+    "environments",
+)
+
+
+def _phenotype_summary(config: dict[str, Any]) -> dict[str, Any] | None:
+    """Validate the required provenance of line-mean / BLUE phenotypes (Issue #42)."""
+    summary = config.get("phenotype_summary")
+    if config["observation_design"] != "line_mean":
+        if summary is not None:
+            raise ValueError("phenotype_summary requires observation_design = 'line_mean'")
+        return None
+    if not isinstance(summary, dict):
+        raise ValueError("line-mean phenotypes require a [phenotype_summary] provenance table")
+    if set(summary) != set(PHENOTYPE_SUMMARY_FIELDS):
+        raise ValueError(
+            "phenotype_summary must declare exactly: " + ", ".join(PHENOTYPE_SUMMARY_FIELDS)
+        )
+    if summary["averaging_method"] not in AVERAGING_METHODS:
+        raise ValueError("averaging_method must be one of: " + ", ".join(AVERAGING_METHODS))
+    for key in PHENOTYPE_SUMMARY_TEXT:
+        required_text(summary, key)
+    digest = summary["source_sha256"]
+    if (
+        not isinstance(digest, str)
+        or len(digest) != 64
+        or any(c not in "0123456789abcdef" for c in digest)
+    ):
+        raise ValueError("source_sha256 must be the lowercase SHA-256 of the per-plot source data")
+    environments = summary["environments"]
+    if (
+        not isinstance(environments, list)
+        or not environments
+        or any(not isinstance(e, str) or not e for e in environments)
+        or len(set(environments)) != len(environments)
+    ):
+        raise ValueError("environments must list unique, nonempty environment IDs")
+    return {
+        "observation_design": "line_mean",
+        **{key: summary[key] for key in PHENOTYPE_SUMMARY_FIELDS},
+        "n_environments": len(environments),
+    }
 
 
 def load_config(path: Path, bundle: ReferenceBundle) -> dict[str, Any]:
@@ -72,7 +126,13 @@ def load_config(path: Path, bundle: ReferenceBundle) -> dict[str, Any]:
         set(config)
         - set(TEXT_FIELDS)
         - set(DEFAULTS)
-        - {"schema_version", "data_use_confirmed", "data_scope", "clustering_distance"}
+        - {
+            "schema_version",
+            "data_use_confirmed",
+            "data_scope",
+            "clustering_distance",
+            "phenotype_summary",
+        }
     ):
         raise ValueError("unknown individual GWAS config field")
     config = {**DEFAULTS, **config}
@@ -80,9 +140,15 @@ def load_config(path: Path, bundle: ReferenceBundle) -> dict[str, Any]:
         config["kinship_mode"] not in ("global", "loco")
         or type(config["ploidy"]) is not int
         or config["ploidy"] != 2
-        or config["observation_design"] != "one_observation_per_sample"
+        or config["observation_design"] not in OBSERVATION_DESIGNS
     ):
-        raise ValueError("supported scope is diploid, one observation per sample, global/loco K")
+        raise ValueError(
+            "supported scope is diploid, one observation or one declared line mean per sample,"
+            " global/loco K"
+        )
+    config["phenotype_input"] = _phenotype_summary(config) or {
+        "observation_design": "one_observation_per_sample"
+    }
     if config["kinship_mode"] == "loco" and config["n_pcs"] != 0:
         raise ValueError("LOCO v1 requires n_pcs=0; supply independently justified covariates")
     for key in ("max_samples", "max_markers", "max_genotype_cells", "n_pcs", "clustering_distance"):
@@ -137,6 +203,7 @@ class IndividualInputs:
     covariates: FloatArray
     sample_qc: list[dict[str, Any]]
     covariate_transform: dict[str, dict[str, float]]
+    phenotype_input: dict[str, Any] = field(default_factory=dict)
 
 
 def load_individual_inputs(
@@ -171,6 +238,7 @@ def load_individual_inputs(
     )
     if not np.isfinite(y).all() or len(np.unique(y)) < 3:
         raise ValueError("phenotype must contain finite, varying quantitative observations")
+    phenotype_input = _observation_counts(phenotype_rows, sample_ids, config["phenotype_input"])
     variant_rows = _unique_rows(
         variants,
         "marker_id",
@@ -233,4 +301,34 @@ def load_individual_inputs(
         np.column_stack(covariates),
         [{"sample_id": i, "missing_fraction": float(missing[j])} for j, i in enumerate(sample_ids)],
         transform,
+        phenotype_input,
     )
+
+
+def _observation_counts(
+    rows: dict[str, dict[str, str]], sample_ids: list[str], declared: dict[str, Any]
+) -> dict[str, Any]:
+    """Require per-line observation counts for means; refuse undeclared aggregated values."""
+    first = rows[sample_ids[0]]
+    if declared["observation_design"] != "line_mean":
+        if "n_observations" in first and any(rows[i]["n_observations"] != "1" for i in sample_ids):
+            raise ValueError(
+                "phenotypes summarize several observations; declare observation_design ="
+                " 'line_mean' with [phenotype_summary] provenance"
+            )
+        return dict(declared)
+    if "n_observations" not in first:
+        raise ValueError("line-mean phenotypes require an n_observations column")
+    counts = []
+    for identifier in sample_ids:
+        text = rows[identifier]["n_observations"]
+        if not text.isascii() or not text.isdigit() or int(text) < 1:
+            raise ValueError("n_observations must be a positive integer per sample")
+        counts.append(int(text))
+    return {
+        **declared,
+        "n_observations_min": min(counts),
+        "n_observations_max": max(counts),
+        "n_observations_total": sum(counts),
+        "equal_replication": min(counts) == max(counts),
+    }

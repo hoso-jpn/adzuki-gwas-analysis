@@ -21,7 +21,7 @@ TSV はUTF-8、IDは文字列。`001` と `1` は別ID、`NA` はsample IDとし
 | 入力 | 必須列・条件 |
 |---|---|
 | genotypes.tsv | `sample_id`、その後に各 `marker_id` の列。セルはリテラル `0`/`1`/`2`/`NA`（ALT dosage）。VCF直読、dosage確率、倍数性変更は未対応 |
-| phenotypes.tsv | `sample_id,trait,value,unit`。個体ごとに1観測、有限数、同一trait/unit。欠測や重複、2値形質は拒否 |
+| phenotypes.tsv | `sample_id,trait,value,unit`。個体（系統）ごとに1値、有限数、同一trait/unit。欠測や重複、2値形質は拒否。系統平均・BLUEは`n_observations`列が必須（下記） |
 | samples.tsv | `sample_id,cohort_id` と指定した数値共変量。コホートは1つ。欠測を拒否 |
 | variants.tsv | `marker_id,chr,pos,ref,alt,assembly_id`。1-based SNP、明示REF/ALTをFASTAで確認。重複変異・マーカー・別assemblyは拒否 |
 | reference bundle | #12 の検証済みバンドル。dataset/reference/assembly/speciesが一致すること |
@@ -30,6 +30,37 @@ TSV はUTF-8、IDは文字列。`001` と `1` は別ID、`NA` はsample IDとし
 事前に作る。切片は自動追加するため、全てのカテゴリ水準を追加して共線性を作らない。
 反復測定、多環境のランダム効果、二値・順序形質、G×E、空間補正はこのモデルの対象外。
 異なる試験を同一個体の独立観測として投入しない。試験計画からの自動モデル選択は行わない。
+反復・多環境の試験は、事前に計算した系統平均またはBLUEを1系統1値として入力する（次節）。
+
+## 系統平均・BLUEの入力（#42）
+
+`observation_design = "line_mean"` を指定すると、`value` を反復・環境をまとめた1系統1値として
+受け付ける。この場合、平均化の方法と由来を `[phenotype_summary]` 表で**すべて**宣言する。
+1つでも欠けた設定、未知の項目、`[phenotype_summary]` の無い `line_mean` は拒否する。
+
+```toml
+observation_design = "line_mean"
+
+[phenotype_summary]
+averaging_method = "blue"            # "arithmetic_mean" または "blue"
+summary_model = "value ~ line + environment + environment:block; line fixed"
+software = "stage-1 software and version"
+source_reference = "per-plot table identifier"
+source_sha256 = "<per-plot元データのSHA-256（小文字64桁）>"
+environments = ["2023-site-A", "2024-site-B"]
+```
+
+- phenotypes.tsv に `n_observations`（各系統の平均に使った観測数、正整数）列を必須とする。
+- 既定の `one_observation_per_sample` で `n_observations` 列に1以外の値がある場合は、
+  平均値を1観測と取り違えないよう拒否する。`[phenotype_summary]` も `line_mean` 以外では拒否する。
+- BLUPは受け付けない。BLUPは平均へ縮小済みで、GWASのLMMで再び縮小すると効果推定が偏るため。
+- 宣言内容、環境数、`n_observations` の最小・最大・合計、反復数が等しいかは
+  `model.json` の `phenotype_input` と `analysis_run.json` の `parameters.phenotype_input` に記録する。
+  `source_sha256` は宣言値の記録であり、元データ自体はこの入口に渡さないため照合しない。
+- 第1段階（平均・BLUE）の推定誤差はGWASへ伝播しない。反復数が系統間で異なっても
+  残差を重み付けしない。いずれも `model.json` の `warnings` に記録する。
+- 第1段階のモデル選択（環境・ブロックを固定/ランダムのどちらにするか等）は解析担当者が行い、
+  このリポジトリは選択の妥当性を検証しない。
 
 TOML設定例（`synthetic` は合成データの例であり、実データでは確認済み情報を入力する）：
 
