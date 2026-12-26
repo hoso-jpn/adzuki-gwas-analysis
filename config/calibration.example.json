@@ -8,5 +8,8 @@
   "max_null_upper95": 0.15,
   "min_power_lower95": 0.50,
   "kinship_mode": "loco",
-  "scenarios": ["null_unrelated", "null_related", "local_effect", "missing", "rare", "boundary"]
+  "scenarios": [
+    "null_unrelated", "null_related", "local_effect", "missing", "rare", "boundary",
+    "proximal_ld_null", "proximal_ld_effect"
+  ]
 }
