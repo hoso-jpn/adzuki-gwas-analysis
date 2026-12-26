@@ -87,7 +87,7 @@ ARTIFACTS_PER_DATASET = 4
 #: candidate_snps.tsv, and candidate_ranking.tsv.
 ARTIFACTS_PER_DATASET_WITH_CANDIDATES = 7
 
-#: schema v1's 3 trait codes, mapped to the fixed customer-facing label Issue #9 requires.
+#: schema v1's 3 trait codes, mapped to the fixed human-readable label Issue #9 requires.
 #: Deliberately built from ``DatasetEntry.trait`` (a manifest-declared value), never by
 #: string-splitting ``dataset_id``.
 TRAIT_LABELS: dict[str, str] = {
@@ -98,7 +98,7 @@ TRAIT_LABELS: dict[str, str] = {
 
 
 def format_trait_label(trait: str) -> str:
-    """Return the fixed customer-facing label for a manifest ``trait`` code."""
+    """Return the fixed human-readable label for a manifest ``trait`` code."""
     try:
         return TRAIT_LABELS[trait]
     except KeyError:

@@ -1,4 +1,4 @@
-"""Synthetic individual data and independent regression checks; no customer fixtures."""
+"""Synthetic individual data and independent regression checks; no real-cohort fixtures."""
 
 import json
 import tempfile

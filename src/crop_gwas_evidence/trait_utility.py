@@ -136,7 +136,7 @@ def assess_evidence(
     if meta["selected_allele"] not in SELECTED_ALLELES:
         # Never guess which allele a selection rule kept; ALT is not a default.
         raise ValueError("selected_allele must be declared explicitly as ref or alt")
-    if meta["data_scope"] not in ("synthetic", "customer", "public"):
+    if meta["data_scope"] not in ("synthetic", "private", "public"):
         raise ValueError("unknown evidence scope")
     if type(meta["analyst_approved"]) is not bool or meta["desired_direction"] not in (
         "increase",

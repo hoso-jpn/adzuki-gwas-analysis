@@ -31,7 +31,7 @@ analysis_plan_reference/analysis_engine/analysis_version/analysis_model/analysis
 validation_data_sha256/discovery_data_sha256、reviewer_id/review_reference/baseline_strategy/
 relatedness_review_referenceを非空文字列で要求する。さらに以下を指定する。
 
-- data_scope: synthetic/public/customer。
+- data_scope: synthetic/public/private。
 - desired_direction: increase/decrease、effect_allele: ゲノム正鎖ALT。
 - selected_allele: `ref`/`alt`のどちらか（必須）。選抜規則が残すアレル。
   欠落・その他の値は推測せず拒否する（ALTを既定値にしない）。
