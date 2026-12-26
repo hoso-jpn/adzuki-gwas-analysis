@@ -56,7 +56,9 @@ class MixedModelTests(unittest.TestCase):
             fit_null(np.arange(8, dtype=float), np.ones((8, 1)), -np.eye(8))
 
 
-class IndividualGWASTests(unittest.TestCase):
+class IndividualFixture(unittest.TestCase):
+    """Synthetic 64-sample cohort shared by the end-to-end tests."""
+
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
@@ -155,6 +157,8 @@ class IndividualGWASTests(unittest.TestCase):
             **self.paths, bundle=self.bundle, config=load_config(self.config_path, self.bundle)
         )
 
+
+class IndividualGWASTests(IndividualFixture):
     def test_identity_alignment_and_missing_dosage(self):
         data = self.load()
         self.assertEqual(data.sample_ids[:2], ["001", "NA"])
@@ -341,3 +345,77 @@ class IndividualGWASTests(unittest.TestCase):
             self.write_config(**overrides)
             with self.assertRaisesRegex(ValueError, "supported scope"):
                 self.load()
+
+
+class BinaryTraitTests(IndividualFixture):
+    """Issue #41: 0/1 traits run only through the explicitly named logistic GLMM engine."""
+
+    def setUp(self):
+        super().setUp()
+        rng = np.random.default_rng(4101)
+        liability = 1.5 * (self.genotype[:, 0] - self.genotype[:, 0].mean())
+        self.binary = rng.binomial(1, 1 / (1 + np.exp(-liability)))
+        write_tsv(
+            self.paths["phenotypes"],
+            ("sample_id", "trait", "value", "unit"),
+            [
+                {"sample_id": i, "trait": "coat", "value": int(v), "unit": "class"}
+                for i, v in zip(self.ids, self.binary, strict=True)
+            ],
+        )
+        self.binary_config = dict(
+            trait="coat",
+            trait_unit="class",
+            trait_coding="1 = mottled, 0 = red",
+            trait_type="binary",
+            binary_method="pql_logistic_glmm_score",
+        )
+
+    def test_binary_trait_end_to_end_records_experimental_engine(self):
+        self.write_config(**self.binary_config)
+        output = self.root / "binary"
+        run_individual_gwas(
+            **self.paths,
+            bundle_path=self.bundle_path,
+            config_path=self.config_path,
+            output_dir=output,
+        )
+        self.assertIsNotNone(validate_provenance(output, required=True))
+        model = json.loads((output / "model.json").read_text())
+        self.assertEqual(model["engine"], "numpy-scipy-pql-logistic-glmm-score-v1")
+        self.assertEqual(model["status"], "experimental")
+        self.assertEqual(model["n_cases"] + model["n_controls"], 64)
+        self.assertEqual(model["n_cases"], int(self.binary.sum()))
+        self.assertTrue(any("saddlepoint" in w for w in model["warnings"]))
+        result = list(read_tsv(output / "normalized_summary.tsv"))
+        lead = max(result, key=lambda row: float(row["neg_log10_pvalue"]))
+        self.assertEqual(lead["pos"], "1")
+        self.assertGreater(float(lead["beta"]), 0)
+        diag = json.loads((output / "statistical_diagnostics.json").read_text())
+        self.assertEqual(diag["family"]["test"], "PQL_logistic_GLMM_score")
+        self.assertEqual(diag["lambda_gc"]["status"], "diagnostic_only")
+        report = (output / "analysis_report.md").read_text()
+        self.assertIn("binary-trait GWAS", report)
+        self.assertNotIn("quantitative GWAS", report)
+
+    def test_binary_trait_requires_explicit_method_and_literal_coding(self):
+        without_flag = {k: v for k, v in self.binary_config.items() if k != "binary_method"}
+        self.write_config(**without_flag)
+        with self.assertRaisesRegex(ValueError, "binary_method"):
+            self.load()
+        self.write_config(binary_method="pql_logistic_glmm_score")
+        with self.assertRaisesRegex(ValueError, "only to trait_type"):
+            self.load()
+        self.write_config(**{**self.binary_config, "trait_type": "ordinal"})
+        with self.assertRaisesRegex(ValueError, "trait_type"):
+            self.load()
+        self.write_config(**self.binary_config)
+        path = self.paths["phenotypes"]
+        original = path.read_text()
+        for bad in ("\t1.0\tclass", "\t2\tclass", "\tTRUE\tclass"):
+            with self.subTest(bad=bad):
+                path.write_text(original.replace("\t1\tclass", bad, 1))
+                with self.assertRaisesRegex(ValueError, "literal 0/1"):
+                    self.load()
+        path.write_text(original)
+        self.assertEqual(set(self.load().phenotype.tolist()), {0.0, 1.0})

@@ -93,6 +93,7 @@ def write_summary_artifacts(
     alpha: float,
     fdr_level: float,
     analysis_origin: str = "customer_summary",
+    origin_text: str | None = None,
 ) -> dict[str, Any]:
     if analysis_origin not in ("customer_summary", "individual_gwas"):
         raise ValueError("unknown analysis origin")
@@ -121,7 +122,7 @@ def write_summary_artifacts(
     write_tsv(stage / "excluded_rows.tsv", ("source_row", "reason"), excluded)
     plot_summary(rows, contig_order, stage, alpha=alpha)
     unresolved = sum(row["effect_orientation"] == "unresolved_strand" for row in rows)
-    origin_text = (
+    origin_text = origin_text or (
         "Individual-level quantitative GWAS was run with a null-REML covariance approximation. "
         "See model.json for the engine, global kinship, covariates and optimization diagnostics. "
         "The fitted covariance is reused for each marker; p-values are conditional approximations. "

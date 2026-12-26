@@ -21,14 +21,14 @@ TSV はUTF-8、IDは文字列。`001` と `1` は別ID、`NA` はsample IDとし
 | 入力 | 必須列・条件 |
 |---|---|
 | genotypes.tsv | `sample_id`、その後に各 `marker_id` の列。セルはリテラル `0`/`1`/`2`/`NA`（ALT dosage）。VCF直読、dosage確率、倍数性変更は未対応 |
-| phenotypes.tsv | `sample_id,trait,value,unit`。個体ごとに1観測、有限数、同一trait/unit。欠測や重複、2値形質は拒否 |
+| phenotypes.tsv | `sample_id,trait,value,unit`。個体ごとに1観測、有限数、同一trait/unit。欠測や重複は拒否。二値形質は `trait_type = "binary"` の場合のみリテラル `0`/`1`（下記） |
 | samples.tsv | `sample_id,cohort_id` と指定した数値共変量。コホートは1つ。欠測を拒否 |
 | variants.tsv | `marker_id,chr,pos,ref,alt,assembly_id`。1-based SNP、明示REF/ALTをFASTAで確認。重複変異・マーカー・別assemblyは拒否 |
 | reference bundle | #12 の検証済みバンドル。dataset/reference/assembly/speciesが一致すること |
 
 共変量は解析担当者が試験設計から指定する。カテゴリ変数は基準水準を除くダミー列を
 事前に作る。切片は自動追加するため、全てのカテゴリ水準を追加して共線性を作らない。
-反復測定、多環境のランダム効果、二値・順序形質、G×E、空間補正はこのモデルの対象外。
+反復測定、多環境のランダム効果、順序形質、G×E、空間補正はこのモデルの対象外。二値形質は次節の実験的経路のみ。
 異なる試験を同一個体の独立観測として投入しない。試験計画からの自動モデル選択は行わない。
 
 TOML設定例（`synthetic` は合成データの例であり、実案件は確認済み情報を入力する）：
@@ -95,6 +95,40 @@ LOCOと事前固定の検証runnerは[検証経路](gwas_validation.md)を参照
 外部エンジンとの実コホート照合と較正の保証は未完了。正規性、等分散、試験設計、
 境界解の妥当性は案件ごとに確認する。PC固有値が重複する場合は回転が一意でなく、
 異なる数値ライブラリ・ハードウェア間のbitwise一致を保証しない。
+
+## 二値形質（実験的、#41）
+
+種皮色（例：red / mottled）のような0/1形質は、設定で次の2項目を明示した場合だけ受け付ける。
+どちらかが無い、または `binary_method` を量的形質に付けた設定は拒否する。
+
+```toml
+trait_type = "binary"
+binary_method = "pql_logistic_glmm_score"
+trait_coding = "1 = mottled, 0 = red"   # 1が何を表すかを必ず書く
+```
+
+- phenotypes.tsv の `value` はリテラル `0`/`1` のみ（`1.0`、`TRUE` 等は拒否）。
+  case（1）とcontrol（0）はそれぞれ10個体以上を要求する。1個体1観測のみ。
+- エンジンは `numpy-scipy-pql-logistic-glmm-score-v1`。モデルは
+  `logit P(y=1) = Cb + u`、`u ~ N(0, τK)`。Kと共変量・PCは量的形質と同じ方法で作る（global/LOCO）。
+- 帰無モデルをpenalized quasi-likelihood（PQL）で当てはめ、τをaverage-information REMLで
+  更新する（[GMMAT, Chen et al. 2016](https://doi.org/10.1016/j.ajhg.2016.02.012)の定式化）。
+  各markerは帰無モデルを固定したscore検定 `T = g'(y − μ̂)`、`Var(T) = g'Pg`
+  （`P` は作業共分散 `Σ = W⁻¹ + τK` のREML射影）で検定する。p値は1自由度χ²（正規近似）。
+- effectは `T/Var(T)` の1-step log-odds近似、SEは `1/sqrt(Var(T))`。markerごとの最尤推定ではない。
+  `normalized_summary.tsv` の効果尺度はlog-oddsで、1-dfスコア検定に基づき λGC を診断値として出す。
+- 選択理由：既存の量的形質経路と同じ「帰無モデルを1回当てはめ、共分散を固定してmarkerを検定する」
+  構造で、kinship・PC・共変量の補正をそのまま共有できる。線形混合モデルを0/1へ当てはめる方法より
+  case/control比が偏ったときの較正が良いことが報告されている（Chen et al. 2016）。
+- 合成データのテスト（`tests/test_logistic_mixed_model.py`）：2集団構造で、kinshipを無視した
+  スコア検定はα=0.05で偽陽性率が10%超になる設定において、本法の偽陽性率が0.025〜0.075
+  （α=0.01では0.025未満）に収まること、log-OR 1.3の植込み効果をp<1e-3で10反復中7回以上検出すること、
+  τ=0の境界解で独立に計算したロジスティック回帰のscore検定と一致すること、内点解がREML
+  scoreの停留点かつPQLの固定点であることを確認する。
+- 制約：saddlepoint近似（[SAIGE, Zhou et al. 2018](https://doi.org/10.1038/s41588-018-0184-y)）は
+  未実装で、case/control比が極端に偏り、minor allele countが小さいmarkerではtype I errorが
+  増える可能性がある。markerごとのτ再推定、Firth補正、順序形質は未対応。実コホートや外部エンジン
+  （GMMAT/SAIGE）との照合は未実施。`model.json` に `status = "experimental"` と警告を記録する。
 
 背景となる分散成分法は [Kang et al. 2010](https://pubmed.ncbi.nlm.nih.gov/20208533/)、
 relationship matrixの構成は [VanRaden 2008](https://pubmed.ncbi.nlm.nih.gov/18946147/) を参照。
