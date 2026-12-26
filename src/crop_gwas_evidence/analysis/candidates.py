@@ -161,7 +161,7 @@ def _tie_break_sort(df: pd.DataFrame) -> pd.DataFrame:
     ``pval`` (the manifest's primary likelihood-ratio-test column) is the sole significance
     criterion. On a tie, the variant with the larger-magnitude ``beta`` -- a real, always-
     finite effect-size estimate schema v1 already guarantees for every row (see
-    ``README.md``'s "Beta values represent effect size estimates..." note) -- sorts first,
+    ``docs/results_water_permeability.md``'s note on Beta values) -- sorts first,
     since it is the more informative of the two remaining candidates at equal significance.
     Further ties fall back to genomic position, then to the row's original position in the
     source ``.assoc.txt`` file (``source_row_order``), so the order is always fully
