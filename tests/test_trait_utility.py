@@ -45,6 +45,7 @@ class TraitEvidenceTests(unittest.TestCase):
             data_scope="public",
             desired_direction="increase",
             effect_allele="C",
+            selected_allele="alt",
             analyst_approved=True,
             independence_basis="independent_families",
             minimum_samples=4,
@@ -58,7 +59,9 @@ class TraitEvidenceTests(unittest.TestCase):
             discovery_data_sha256="b" * 64,
             analysis_run_sha256="c" * 64,
             association_effect=dict(estimate=2.0, lower95=1.0, upper95=3.0, unit="g"),
-            selection_contrast=dict(estimate=1.0, lower95=0.5, upper95=1.5, unit="g"),
+            selection_contrast=dict(
+                estimate=1.0, lower95=0.5, upper95=1.5, unit="g", selected_allele="alt"
+            ),
         )
         self.discovery = {"d1": dict(sample_id="d1", family_id="df1")}
         self.validation = {
@@ -118,10 +121,60 @@ class TraitEvidenceTests(unittest.TestCase):
                     self.assess(association_effect=effect)["trait_utility"], "not_supported"
                 )
         result = self.assess(
-            selection_contrast=dict(estimate=0.0, lower95=-0.5, upper95=0.5, unit="g")
+            selection_contrast=dict(
+                estimate=0.0, lower95=-0.5, upper95=0.5, unit="g", selected_allele="alt"
+            )
         )
         self.assertEqual(result["association_replication"], "supported")
         self.assertEqual(result["trait_utility"], "not_supported")
+
+    def test_ref_favourable_marker_is_assessed_for_the_selected_ref_allele(self):
+        ref_favourable = dict(estimate=-2.0, lower95=-3.0, upper95=-1.0, unit="g")
+        ref_contrast = dict(estimate=1.0, lower95=0.5, upper95=1.5, unit="g", selected_allele="ref")
+        result = self.assess(
+            association_effect=ref_favourable,
+            selected_allele="ref",
+            selection_contrast=ref_contrast,
+        )
+        self.assertEqual(result["trait_utility"], "supported_within_declared_scope")
+        self.assertEqual(result["selected_allele"], "ref")
+        self.assertEqual(
+            result["selected_allele_association_effect"],
+            dict(estimate=2.0, lower95=1.0, upper95=3.0, unit="g"),
+        )
+        # The original ALT-oriented effect is preserved untouched for audit.
+        self.assertEqual(result["association_effect"], ref_favourable)
+        decrease = self.assess(
+            desired_direction="decrease",
+            selected_allele="ref",
+            selection_contrast=dict(
+                estimate=-1.0, lower95=-1.5, upper95=-0.5, unit="g", selected_allele="ref"
+            ),
+        )
+        self.assertEqual(decrease["trait_utility"], "supported_within_declared_scope")
+
+    def test_selecting_the_unfavourable_allele_is_not_supported(self):
+        result = self.assess(
+            selected_allele="ref",
+            selection_contrast=dict(
+                estimate=1.0, lower95=0.5, upper95=1.5, unit="g", selected_allele="ref"
+            ),
+        )
+        self.assertEqual(result["trait_utility"], "not_supported")
+        self.assertIn("association_effect_criterion_not_met", result["reasons"])
+
+    def test_selected_allele_is_required_and_bound_to_the_selection_contrast(self):
+        missing = {k: v for k, v in self.meta.items() if k != "selected_allele"}
+        with self.assertRaisesRegex(ValueError, "contract"):
+            assess_evidence(missing, self.design, self.discovery, self.validation, self.hashes)
+        for invalid in ("", "C", "ALT", None, 1):
+            with self.subTest(invalid=invalid), self.assertRaisesRegex(ValueError, "ref or alt"):
+                self.assess(selected_allele=invalid)
+        unbound = dict(estimate=1.0, lower95=0.5, upper95=1.5, unit="g")
+        with self.assertRaisesRegex(ValueError, "interval and unit"):
+            self.assess(selection_contrast=unbound)
+        with self.assertRaisesRegex(ValueError, "different selected allele"):
+            self.assess(selection_contrast={**unbound, "selected_allele": "ref"})
 
     def test_reuse_scope_relatedness_and_unreviewed_fail(self):
         for override in (
@@ -199,4 +252,7 @@ class TraitEvidenceTests(unittest.TestCase):
         report = json.loads((target / "trait_review.json").read_text())
         self.assertEqual(report["assessment"]["n_biological_samples"], 4)
         self.assertEqual(report["assessment"]["trait_utility"], "not_assessed")
+        self.assertEqual(report["assessment"]["selected_allele"], "alt")
+        axes = list(read_tsv(target / "evidence_axes.tsv"))
+        self.assertEqual(axes[0]["selected_allele"], "alt")
         self.assertIsNotNone(validate_provenance(target, required=True))

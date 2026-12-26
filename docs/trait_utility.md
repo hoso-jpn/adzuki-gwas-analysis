@@ -33,20 +33,28 @@ relatedness_review_referenceを非空文字列で要求する。さらに以下�
 
 - data_scope: synthetic/public/customer。
 - desired_direction: increase/decrease、effect_allele: ゲノム正鎖ALT。
+- selected_allele: `ref`/`alt`のどちらか（必須）。選抜規則が残すアレル。
+  欠落・その他の値は推測せず拒否する（ALTを既定値にしない）。
 - analyst_approved: boolean、independence_basis: independent_families。
 - minimum_samples: 4以上の事前指定基準。4が十分な性能保証という意味ではない。
 - minimum_effect/minimum_utility: 0以上の事前指定された実用上の最小差。
-- association_effect/selection_contrast: それぞれestimate/lower95/upper95/unit。
-  後者は事前選抜規則による群とbaseline_strategyとの差で、単なるGWAS betaの流用は禁止。
+- association_effect: estimate/lower95/upper95/unit。effect_allele（ALT）1コピーあたりの効果。
+  判定ではselected_alleleの向きへ揃える（`ref`なら符号と区間端を反転）。揃えた値は
+  trait_review.jsonの`selected_allele_association_effect`に保存し、元の値も残す。
+- selection_contrast: estimate/lower95/upper95/unit/selected_allele。selected_alleleを
+  保有する個体を事前選抜規則で選んだ群とbaseline_strategyとの差で、単なるGWAS betaの流用は禁止。
+  中のselected_alleleが上記と一致しない（別の選抜規則の結果）場合は拒否する。
 
 元run記録・発見/検証TSVのSHA-256が一致し、assayの対象集団とdesign/primer版が一致すること。
 形質・単位・環境の違い、未review、sample不足、再利用があれば承認しない。
+selected_alleleへ揃えた関連効果と選抜contrastについて、
 望ましい方向の95%区間下端が、効果と選抜utilityの各最低基準を**超える**場合のみ、
 その範囲でのsupportを記録する。因果性や他環境での収量向上を主張しない。
 
 ## 出力と限界
 
-evidence_axes.tsvはgenotyping_validation/association_replication/trait_utilityを分離する。
+evidence_axes.tsvはgenotyping_validation/association_replication/trait_utilityを分離し、
+評価したselected_allele（証拠が無い設計は空）を併記する。
 trait_review.jsonに原metadata、数値証拠、分母、採否理由を保存する。
 trait_supported_panel.tsvは運用用trait utilityが支持された設計だけを含む。
 合成データはsimulated_trait_utilityにだけ結果を保存し、運用用はnot_assessedのまま。
