@@ -111,7 +111,7 @@ def load_config(path: Path, bundle: ReferenceBundle) -> dict[str, Any]:
         raise ValueError("unsupported individual GWAS config schema")
     if config.get("data_use_confirmed") is not True or config.get("data_scope") not in (
         "synthetic",
-        "customer",
+        "private",
         "public",
     ):
         raise ValueError("data scope and confirmed permission are required")

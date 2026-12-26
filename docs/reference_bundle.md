@@ -1,6 +1,6 @@
 # 参照ゲノム資産の契約 v1
 
-FASTA本体は案件のローカル領域に置き、Gitへ登録しません。Miyagi、Shumari、
+FASTA本体は解析ごとのローカル領域に置き、Gitへ登録しません。Miyagi、Shumari、
 Longxiaodou 4の実資産はこの変更では取得・検証していません。合成配列で契約を検証します。
 
 ```toml
@@ -10,7 +10,7 @@ assembly_id = "REPLACE_WITH_VERIFIED_ACCESSION_AND_VERSION"
 species = "Vigna angularis"
 source = "REPLACE_WITH_VERIFIED_SOURCE"
 license = "REPLACE_WITH_CONFIRMED_TERMS"
-data_scope = "public" # public / customer / synthetic
+data_scope = "public" # public / private / synthetic
 dataset_ids = ["miyagi_water_permeability"]
 
 [fasta]
@@ -42,7 +42,7 @@ uv run python -m crop_gwas_evidence.reference \
 Python APIの`check_dataset`と`check_snp`を後続処理の入口で呼び出します。
 座標は1-based inclusive。正負鎖を指定でき、REF/ALTは必ず参照の正鎖表記です。
 相対pathのみ許可し、symlink、ディレクトリ外への参照、checksum違いは拒否します。
-読取中の資産変更を避けるため、案件ごとの不変スナップショットを使用してください。
+読取中の資産変更を避けるため、解析ごとの不変スナップショットを使用してください。
 
 参照間のliftoverやorthology対応はこの機能に含みません。異なるアセンブリの
 同じ染色体名・数値座標を同一変異と扱うことはできません。

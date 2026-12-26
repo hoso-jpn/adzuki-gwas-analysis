@@ -1,4 +1,4 @@
-# 顧客向けレポートと監査パッケージ
+# 解析結果レポートと監査パッケージ
 
 [Issue #11](https://github.com/hoso-jpn/crop-gwas-evidence/issues/11)で追加された
 `crop-gwas-analyze report`は、**新しい解析ではなくconsumer（消費者）**である。既存の
@@ -131,5 +131,5 @@ uv run crop-gwas-analyze report \
 - `--record-provenance`付きで生成したbundleは`provenance.py`で検証し、元の解析環境を引き継ぐ。
   来歴の無い旧bundleでは`analysis_generation_environment`を
   `"unavailable_from_source_artifacts"`とし、report生成環境を解析環境として記録しない。
-  納品用には`report --require-provenance`を使う（[解析生成時の来歴](analysis_provenance.md)）。
+  来歴の検証を必須にする場合は`report --require-provenance`を使う（[解析生成時の来歴](analysis_provenance.md)）。
 - output-dirの安全性チェックは`analysis/output_safety.py`を`batch`と共有する。

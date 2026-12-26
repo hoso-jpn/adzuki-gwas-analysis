@@ -47,7 +47,7 @@ TSVの全必須列（追加列・未知の列を拒否する）：
 違う測定条件は別reviewとして扱う。
 
 metadata例。以下の件数・率は**様式例**であり、汎用の検証基準ではない。
-実案件の基準は用途と試験計画に応じて事前に決め、review記録を残す。
+実データでの基準は用途と試験計画に応じて事前に決め、review記録を残す。
 
 ```toml
 schema_version = 1
@@ -70,7 +70,7 @@ minimum_call_rate = 0.95
 minimum_concordance = 0.99
 ```
 
-`data_scope`はsynthetic/customer/public。データ件数、測定条件、照合方法、レビューを
+`data_scope`はsynthetic/private/public。データ件数、測定条件、照合方法、レビューを
 プログラムが外部から認証するものではない。入力hashと確認記録を保持し、人が内容を確認する。
 
 ## 分母と採否
@@ -112,7 +112,7 @@ population reviewは `--previous-review deliveries/assay-review` を追加する
 reason、evidence_reference、analyst_idが必須で、前回の設計と今回の別設計を同じ候補・
 assembly・アレルとして結ぶ。履歴と前回reviewのhash/run IDを保存する。
 
-## 納品・責任範囲
+## 成果物・責任範囲
 
 `marker_states.tsv`、`assay_review.json`、`assay_review_report.md`から採否・測定条件・
 対象集団・試験規模・確認証拠を追跡する。`population_validated_panel.tsv`には運用用の
@@ -120,9 +120,9 @@ population_validated設計だけを出す。合成データと未検証候補で
 `design_failures.tsv`に計算設計の失敗理由も残す。
 `analysis_run.json`/`bundle_contract.json`が入力・前回review・成果物のhashを検証する。
 
-結果・handoff・kinship等は顧客情報を含み得る非公開成果物であり、公開Gitに追加しない。
+結果・handoff・kinship等は非公開の入力データを含み得る非公開成果物であり、公開Gitに追加しない。
 特に`assay_results.tsv`は返却されたsample IDと測定結果を保持する。原データの保管・削除条件は
-案件運用で管理する。処理失敗時に部分納品を出さず、既存の非空出力先を上書きしない。
+運用側で管理する。処理失敗時に部分的な成果物を出さず、既存の非空出力先を上書きしない。
 返却行・履歴行の初期上限は各100,000件（`--max-rows`）。
 
 解析側は計算設計・版・指標・監査記録を提供する。実験側は測定条件、対照、バンドの解釈と

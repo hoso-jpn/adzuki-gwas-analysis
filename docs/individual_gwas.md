@@ -62,7 +62,7 @@ environments = ["2023-site-A", "2024-site-B"]
 - 第1段階のモデル選択（環境・ブロックを固定/ランダムのどちらにするか等）は解析担当者が行い、
   このリポジトリは選択の妥当性を検証しない。
 
-TOML設定例（`synthetic` は合成データの例であり、実案件は確認済み情報を入力する）：
+TOML設定例（`synthetic` は合成データの例であり、実データでは確認済み情報を入力する）：
 
 ```toml
 schema_version = 1
@@ -99,7 +99,7 @@ fdr_level = 0.05
 ```
 
 利用許可、転送、保管、削除、成果物帰属の確認記録を必須とする。文字列を入力したことは
-その内容をシステムが法的に確認したことを意味しない。実際の保管・削除は案件運用で行う。
+その内容をシステムが法的に確認したことを意味しない。実際の保管・削除は運用側で行う。
 設定には秘密情報そのものを記載しない。
 
 ## QC・モデル・検定
@@ -124,7 +124,7 @@ sample欠測率超過は実行を中止する。markerは観測コールからMA
 全markerのKには検定markerも入り、proximal contaminationにより検出力を落とす可能性がある。
 LOCOと事前固定の検証runnerは[検証経路](gwas_validation.md)を参照。
 外部エンジンとの実コホート照合と較正の保証は未完了。正規性、等分散、試験設計、
-境界解の妥当性は案件ごとに確認する。PC固有値が重複する場合は回転が一意でなく、
+境界解の妥当性は解析ごとに確認する。PC固有値が重複する場合は回転が一意でなく、
 異なる数値ライブラリ・ハードウェア間のbitwise一致を保証しない。
 
 背景となる分散成分法は [Kang et al. 2010](https://pubmed.ncbi.nlm.nih.gov/20208533/)、
@@ -140,8 +140,8 @@ relationship matrixの構成は [VanRaden 2008](https://pubmed.ncbi.nlm.nih.gov/
 - `manhattan.png`, `qq.png`, `statistical_diagnostics.json`, `analysis_report.md`: 独立した1 familyのBonferroni/BHと物理距離候補。t検定に根拠のないchi-square dfを付けず、λGCは未評価。
 - `analysis_run.json`, `bundle_contract.json`: 入力hash・実装/環境・成果物hash。原データはコピーしない。
 
-実行失敗時は完成品を出さず、既存の非空納品先は上書きしない。顧客ID・kinship・測定値を含む
-出力は非公開の案件領域で扱い、公開Gitに追加しない。既存6 datasetへ混合しない。
+実行失敗時は完成品を出さず、既存の非空出力先は上書きしない。個体ID・kinship・測定値を含む
+出力は非公開の作業領域で扱い、公開Gitに追加しない。既存6 datasetへ混合しない。
 正のALT betaは形質値の増加であり、有利アレルや原因変異を意味しない。
 
 テストはK=Iでの独立OLS比較、直接行列計算のGLS比較、誤入力拒否、64個体の植込み効果、

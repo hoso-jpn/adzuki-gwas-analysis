@@ -9,7 +9,7 @@ from typing import Any
 
 import numpy as np
 
-from crop_gwas_evidence.customer_summary import (
+from crop_gwas_evidence.external_summary import (
     REQUIRED_COLUMNS,
     adjust_and_cluster,
     normalize_row,

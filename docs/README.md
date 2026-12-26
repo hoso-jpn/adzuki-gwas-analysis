@@ -31,7 +31,7 @@ call rate・一致率、担当者レビュー、設計版と再設計履歴を�
 利用許可のある個体データは[量的形質GWAS v1](individual_gwas.md)で解析できる。
 個体別実行と、以下の計算済みsummaryの再解析を別の入口として区別する。
 
-顧客の計算済みGWAS結果は[顧客summary statistics入力 v1](customer_summary.md)で扱う。
+外部で計算済みのGWAS結果は[外部summary statistics入力 v1](external_summary.md)で扱う。
 列名・アレル方向・単位・検定familyを明示し、既存Dryad契約とは別の入口を使う。
 
 [ARMS計算候補の設計](arms_design.md)は検証済みの候補周辺配列から行う。
@@ -41,7 +41,7 @@ call rate・一致率、担当者レビュー、設計版と再設計履歴を�
 summaryとcohort VCFの情報源を分けて出力する。
 
 参照配列を使う後続処理の入口は[参照ゲノム資産の契約 v1](reference_bundle.md)を参照。
-納品向け解析には[解析生成時の来歴](analysis_provenance.md)の
+成果物を残す解析には[解析生成時の来歴](analysis_provenance.md)の
 `--record-provenance`／`--require-provenance`を使用する。
 Miyagi／Shumari／Longxiaodou 4の実FASTA・注釈の取得済み／検証済みを意味しない。
 
@@ -59,7 +59,7 @@ Miyagi／Shumari／Longxiaodou 4の実FASTA・注釈の取得済み／検証済�
 - 物理距離（physical-distance）に基づく関連シグナルの整理
 - lead variantの決定論的選定
 - downstream validation priority（候補SNPの検証優先順位付け）
-- 顧客向けMarkdownレポート（executive summary / technical report）の生成
+- 解析結果のMarkdownレポート（executive summary / technical report）の生成
 - 再現性・監査用成果物（checksum、machine-readable manifest）の生成
 
 追加のopt-in経路（入力契約・適用範囲は上記の各リンクを参照）：
@@ -67,8 +67,8 @@ Miyagi／Shumari／Longxiaodou 4の実FASTA・注釈の取得済み／検証済�
 - 参照ゲノム別の配列資産・座標契約の整備
 - 関連SNP周辺のフランキング配列抽出
 - ARMSマーカー候補・プライマー設計
-- 顧客summary statisticsの正規化・QC・補正・候補抽出
-- 顧客提供individual-level genotype/phenotypeによる量的形質GWAS（null-REML共分散近似）
+- 外部summary statisticsの正規化・QC・補正・候補抽出
+- 外部から提供されたindividual-level genotype/phenotypeによる量的形質GWAS（null-REML共分散近似）
 
 外部chainによる候補点の座標対応と参照内注釈は実装済み。
 実験結果の受付と検証状態管理も実装済み。chainの自動生成、LD解析、fine-mapping、

@@ -163,10 +163,10 @@ find "$CANDIDATES_OUTPUT_DIR" -maxdepth 1 -type f -print
 **`--clustering-distance`を指定しない場合、`batch`の既存25ファイル出力・
 `batch_summary.tsv`の`schema_version=1`は完全に不変**であり、候補抽出はopt-in。
 
-### `report`（顧客向けレポート・監査パッケージ）
+### `report`（解析結果レポート・監査パッケージ）
 
-candidate-enabledな`batch`出力を入力として、顧客向けレポートと監査用成果物一式を
-生成する。詳細は[顧客向けレポートと監査パッケージ](report.md)を参照。
+candidate-enabledな`batch`出力を入力として、解析結果レポートと監査用成果物一式を
+生成する。詳細は[解析結果レポートと監査パッケージ](report.md)を参照。
 
 ```bash
 uv run crop-gwas-analyze report \
@@ -277,4 +277,4 @@ PNGの寸法・内容の一致のみを主張する。
 `batch`/`candidates`/`report`の6データセット全体に対する実データsmoke testについては、
 それぞれ[6データセット一括解析](batch.md)、
 [関連シグナルの整理と候補SNP優先順位付け](candidates.md)、
-[顧客向けレポートと監査パッケージ](report.md)の各節を参照。
+[解析結果レポートと監査パッケージ](report.md)の各節を参照。
