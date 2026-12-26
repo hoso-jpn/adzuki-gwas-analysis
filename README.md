@@ -125,7 +125,7 @@ Shumari
 
 **MiyagiとShumariは異なる参照ゲノム座標系である。** 両者の座標を直接比較・統合すること
 （liftoverなしでの座標変換や、同一chromosome番号・position値を同一locusとして扱うこと）は
-行わない。姉妹リポジトリ [adzuki-snp-pipeline](https://github.com/hoso-jpn/adzuki-snp-pipeline)
+行わない。姉妹リポジトリ [crop-variant-pipeline](https://github.com/hoso-jpn/crop-variant-pipeline)
 が用いるLongxiaodou 4を含めると、Miyagi / Shumari / Longxiaodou 4は互換性のない3つの座標系
 であり、このリポジトリの6 GWAS datasetはLongxiaodou 4を使用していない。
 
@@ -967,8 +967,8 @@ PNGの寸法・内容の一致のみを主張する。
 
 ## 関連リポジトリ
 
-- [adzuki-snp-pipeline](https://github.com/hoso-jpn/adzuki-snp-pipeline)
-- [genomic-prediction-resnet-hybrid](https://github.com/hoso-jpn/genomic-prediction-resnet-hybrid)
+- [crop-variant-pipeline](https://github.com/hoso-jpn/crop-variant-pipeline)
+- [crop-genomic-selection](https://github.com/hoso-jpn/crop-genomic-selection)
 
 ---
 

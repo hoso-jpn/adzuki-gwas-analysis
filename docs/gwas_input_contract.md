@@ -54,7 +54,7 @@ This exact list (reference, trait, and filename) is machine-readable in
 genome assemblies -- coordinates in a Miyagi-mapped file and a Shumari-mapped file are
 **not interchangeable** without an explicit liftover. Neither is the same reference as
 **Longxiaodou 4** (`GCF_016808095.1`), the reference genome used by the sibling repository
-[adzuki-snp-pipeline](https://github.com/hoso-jpn/adzuki-snp-pipeline).
+[crop-variant-pipeline](https://github.com/hoso-jpn/crop-variant-pipeline).
 
 **Do not annotate a Longxiaodou 4 GFF (or any Longxiaodou-4-coordinate feature) directly
 against `chr`/`pos` values from these files.** A coordinate transformation (liftover)

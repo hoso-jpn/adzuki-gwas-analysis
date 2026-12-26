@@ -112,7 +112,7 @@ git diff --check
   "re-ran the GWAS" ではなく "re-analyzed / visualized published summary statistics" と書く。
 - `individual_gwas` は許可済み個体データを必要とする別入口。量的形質のnull-REML共分散近似を
   明示し、GEMMA/EMMAX本体・実コホート検証済みとは記載しない。`docs/individual_gwas.md`参照。
-- Miyagi / Shumari / Longxiaodou 4（姉妹repo adzuki-snp-pipeline）は互換性のない3つの座標系。
+- Miyagi / Shumari / Longxiaodou 4（姉妹repo crop-variant-pipeline）は互換性のない3つの座標系。
   liftover なしで座標を比較・アノテーションしない。
 - liftover・LD解析・kinship補正・genomic-selection学習に必要なデータ・処理を、
   このリポジトリが現在持つsummary statisticsだけで行えるものと混同しない。
