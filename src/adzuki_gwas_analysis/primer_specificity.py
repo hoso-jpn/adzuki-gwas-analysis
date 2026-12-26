@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import argparse
+import bisect
 import importlib
 import json
 import math
+import re
+from dataclasses import dataclass
 from importlib import metadata
 from pathlib import Path
 from typing import Any
@@ -28,6 +31,96 @@ from adzuki_gwas_analysis.tables import read_tsv, write_tsv
 
 ENGINE = "ungapped-terminal-seed-amplicon-v1"
 PASS = "passed_within_declared_reference_and_rules"
+UNRESOLVED = re.compile("[^ACGT]+")
+
+
+@dataclass(frozen=True)
+class UnresolvedIndex:
+    """1-based inclusive runs of non-ACGT reference bases, built once per run."""
+
+    runs: dict[str, tuple[tuple[int, int], ...]]
+
+    def overlapping(self, chrom: str, start: int, end: int) -> list[tuple[int, int]]:
+        runs = self.runs.get(chrom, ())
+        if start > end or not runs:
+            return []
+        # Runs are disjoint and sorted, so their ends are sorted too.
+        first = bisect.bisect_left([run[1] for run in runs], start)
+        found = []
+        for run in runs[first:]:
+            if run[0] > end:
+                break
+            found.append(run)
+        return found
+
+
+def _check_reference_limits(bundle: ReferenceBundle, settings: dict[str, Any]) -> None:
+    if sum(c.length for c in bundle.contigs) > settings["max_reference_bases"] or any(
+        c.length > settings["max_contig_bases"] for c in bundle.contigs
+    ):
+        raise ValueError("reference exceeds declared operating limit")
+
+
+def build_unresolved_index(bundle: ReferenceBundle, settings: dict[str, Any]) -> UnresolvedIndex:
+    """Scan each contig once (C-level regex), instead of per design and reaction."""
+    _check_reference_limits(bundle, settings)
+    runs = {}
+    for contig in bundle.contigs:
+        sequence = bundle.sequence(contig.name, 1, contig.length)
+        runs[contig.name] = tuple(
+            (match.start() + 1, match.end()) for match in UNRESOLVED.finditer(sequence)
+        )
+    return UnresolvedIndex(runs)
+
+
+def _could_bind(window: str, query: str, seed_offset: int, settings: dict[str, Any]) -> bool:
+    """Unresolved bases are wildcards; resolved bases follow the declared hit rule."""
+    seed_end = seed_offset + settings["exact_3prime_bases"]
+    mismatches = 0
+    for position, (base, expected) in enumerate(zip(window, query, strict=True)):
+        if base in "ACGT" and base != expected:
+            if seed_offset <= position < seed_end:
+                return False
+            mismatches += 1
+    return mismatches <= int(settings["max_mismatches"])
+
+
+def _unresolved_partner(
+    hit: dict[str, Any],
+    primers: list[str],
+    sequence: str,
+    index: UnresolvedIndex,
+    settings: dict[str, Any],
+) -> bool:
+    """Whether an unresolved window could hold a partner site that amplifies with ``hit``.
+
+    Only windows that overlap a non-ACGT run, lie on the opposite strand, face the hit
+    and fall within the off-target product length are considered; N elsewhere is irrelevant.
+    """
+    limit = settings["max_offtarget_product_bp"]
+    if hit["strand"] == "+":
+        region = (hit["end"] + 1, min(len(sequence), hit["start"] + limit - 1))
+        partner_strand = "-"
+    else:
+        region = (max(1, hit["end"] - limit + 1), hit["start"] - 1)
+        partner_strand = "+"
+    for primer in primers:
+        query = primer if partner_strand == "+" else reverse_complement(primer)
+        seed_offset = len(query) - settings["exact_3prime_bases"] if partner_strand == "+" else 0
+        size = len(query)
+        for run_start, run_end in index.overlapping(hit["chr"], *region):
+            first = max(region[0], run_start - size + 1)
+            last = min(region[1] - size + 1, run_end)
+            if first > last:
+                continue
+            # A window entirely inside the run is unresolved everywhere and always compatible.
+            if max(first, run_start) <= min(last, run_end - size + 1):
+                return True
+            for start in range(first, last + 1):
+                window = sequence[start - 1 : start - 1 + size]
+                if _could_bind(window, query, seed_offset, settings):
+                    return True
+    return False
 
 
 def load_settings(path: Path) -> dict[str, Any]:
@@ -190,7 +283,10 @@ def amplicons(
 
 
 def assess_design(
-    design: dict[str, str], bundle: ReferenceBundle, settings: dict[str, Any]
+    design: dict[str, str],
+    bundle: ReferenceBundle,
+    settings: dict[str, Any],
+    unresolved: UnresolvedIndex | None = None,
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[dict[str, Any]]]:
     bundle.check_dataset(design["dataset_id"], design["reference"], design["assembly_id"])
     bundle.check_snp(design["chr"], int(design["pos"]), design["ref"], design["alt"])
@@ -216,10 +312,9 @@ def assess_design(
         )
         if not design[f"specific_{allele}_5to3"].endswith(terminal_base):
             raise ValueError("allele-specific primer 3-prime base does not match declared allele")
-    if sum(c.length for c in bundle.contigs) > settings["max_reference_bases"] or any(
-        c.length > settings["max_contig_bases"] for c in bundle.contigs
-    ):
-        raise ValueError("reference exceeds declared operating limit")
+    _check_reference_limits(bundle, settings)
+    if unresolved is None:
+        unresolved = build_unresolved_index(bundle, settings)
     expected_start = min(int(design["specific_start"]), int(design["common_start"]))
     expected_end = max(int(design["specific_end"]), int(design["common_end"]))
     if expected_end - expected_start + 1 != int(design["product_bp"]):
@@ -232,7 +327,6 @@ def assess_design(
         counts = {"specific": 0, "common": 0}
         for contig in bundle.contigs:
             sequence = bundle.sequence(contig.name, 1, contig.length)
-            ambiguous |= any(base not in "ACGT" for base in sequence)
             # ALT primer's intended target is tested on the explicitly declared single-SNP
             # alternate haplotype, not incorrectly required to match the reference 3' base.
             if allele == "alt" and contig.name == design["chr"]:
@@ -253,15 +347,23 @@ def assess_design(
                 for role, hits in (("specific", specific), ("common", common))
                 for hit in hits
             )
-            products.extend(amplicons(specific, common, settings))
-            products.extend(
-                amplicons(
+            contig_products = [
+                *amplicons(specific, common, settings),
+                *amplicons(
                     specific, specific, settings, first_role="specific", second_role="specific"
+                ),
+                *amplicons(common, common, settings, first_role="common", second_role="common"),
+            ]
+            products.extend(contig_products)
+            if unresolved.runs.get(contig.name) and not ambiguous:
+                primers = [design[f"specific_{allele}_5to3"], design["common_5to3"]]
+                ambiguous = any(
+                    unresolved.overlapping(contig.name, product["start"], product["end"])
+                    for product in contig_products
+                ) or any(
+                    _unresolved_partner(hit, primers, sequence, unresolved, settings)
+                    for hit in (*specific, *common)
                 )
-            )
-            products.extend(
-                amplicons(common, common, settings, first_role="common", second_role="common")
-            )
             if len(products) > settings["max_products_per_reaction"]:
                 raise ValueError("genome-wide amplicon budget exceeded")
         expected = [
@@ -279,7 +381,7 @@ def assess_design(
         if len(expected) != 1 or off_target:
             status, reason = "failed", "intended_amplicon_missing_or_multiple_products"
         elif ambiguous:
-            status, reason = "ambiguous", "reference_contains_unresolved_bases"
+            status, reason = "ambiguous", "unresolved_bases_in_searched_binding_or_product_window"
         else:
             status, reason = PASS, "one_intended_product_within_declared_ungapped_rules"
         assessments.append(
@@ -293,6 +395,9 @@ def assess_design(
                 reaction=allele,
                 specificity=status,
                 reason=reason,
+                max_mismatches=settings["max_mismatches"],
+                exact_3prime_bases=settings["exact_3prime_bases"],
+                max_offtarget_product_bp=settings["max_offtarget_product_bp"],
                 n_products=len(products),
                 n_off_target_products=off_target,
                 cohort_binding_check=design["cohort_binding_check"],
@@ -400,8 +505,9 @@ def run_specificity(
     ):
         raise ValueError("design limit exceeded or duplicate design ID")
     hits, products, assessments, thermodynamics = [], [], [], []
+    unresolved = build_unresolved_index(bundle, settings)
     for design in designs:
-        found, predicted, assessed = assess_design(design, bundle, settings)
+        found, predicted, assessed = assess_design(design, bundle, settings, unresolved)
         hits.extend(found)
         products.extend(predicted)
         assessments.extend(assessed)
@@ -444,6 +550,9 @@ def run_specificity(
                 "reaction",
                 "specificity",
                 "reason",
+                "max_mismatches",
+                "exact_3prime_bases",
+                "max_offtarget_product_bp",
                 "n_products",
                 "n_off_target_products",
                 "cohort_binding_check",
@@ -458,7 +567,10 @@ def run_specificity(
             "Pass means one intended amplicon under those rules in the supplied reference. "
             "Reference completeness is not assessed: a supplied sequence subset or short "
             "synthetic reference is not evidence of whole-genome specificity. "
-            "Unresolved reference bases prevent pass; absent assemblies, structural variation, "
+            "Unresolved reference bases (N) prevent pass only inside a predicted product or "
+            "where a compatible primer site could pair with a found hit within the off-target "
+            "product length; products lying wholly inside unresolved sequence, absent "
+            "assemblies, structural variation, "
             "mismatched-terminal priming and unprovided cohort variants "
             "remain outside this check.\n\n"
             "REF and ALT reactions are evaluated separately; the ALT target uses the declared "

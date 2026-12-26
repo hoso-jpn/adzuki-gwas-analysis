@@ -14,6 +14,7 @@ from adzuki_gwas_analysis.primer_specificity import (
     PASS,
     assess_design,
     assess_thermodynamics,
+    build_unresolved_index,
     find_hits,
     load_settings,
     run_specificity,
@@ -161,10 +162,46 @@ class SpecificityTests(unittest.TestCase):
         self.assertEqual(states[0]["specificity"], "failed")
         self.assertGreater(states[0]["n_off_target_products"], 0)
 
-    def test_ambiguous_reference_is_not_a_pass(self):
-        path = write_bundle(self.root / "ambiguous", sequence=self.sequence + "N")
+    def assess_sequence(self, name, sequence):
+        path = write_bundle(self.root / name, sequence=sequence)
         _, _, states = assess_design(self.design, load_reference_bundle(path), self.settings)
-        self.assertTrue(all(s["specificity"] == "ambiguous" for s in states))
+        return [s["specificity"] for s in states]
+
+    def test_ambiguous_reference_is_not_a_pass(self):
+        # N inside the intended product: its true length/content is unresolved.
+        inside = self.sequence[:229] + "N" + self.sequence[230:]
+        self.assertEqual(self.assess_sequence("ambiguous", inside), ["ambiguous"] * 2)
+        # A paralogous common-primer site whose only difference is an N would be an
+        # off-target product if resolved, so it cannot be a pass either.
+        site = self.sequence[250:270]
+        masked = site[:10] + "N" + site[11:]
+        filler = "".join(random.Random(5).choice("ACGT") for _ in range(300))
+        self.assertEqual(
+            self.assess_sequence("masked-partner", self.sequence + filler + masked + "A" * 20),
+            ["ambiguous"] * 2,
+        )
+        # A gap longer than a primer within off-target product range could hide a site.
+        self.assertEqual(
+            self.assess_sequence("near-gap", self.sequence + filler + "N" * 30 + "A" * 20),
+            ["ambiguous"] * 2,
+        )
+
+    def test_unresolved_bases_outside_searched_windows_do_not_block_a_pass(self):
+        # Real assemblies always contain N gaps; only gaps that a primer could use matter.
+        self.assertEqual(self.assess_sequence("trailing-n", self.sequence + "N"), [PASS] * 2)
+        far = "".join(random.Random(11).choice("ACGT") for _ in range(5200))
+        self.assertEqual(
+            self.assess_sequence("far-gap", self.sequence + far + "N" * 200 + "ACGT" * 10),
+            [PASS] * 2,
+        )
+        upstream = "N" * 200 + far
+        self.design.update(
+            {
+                key: str(int(self.design[key]) + len(upstream))
+                for key in ("pos", "specific_start", "specific_end", "common_start", "common_end")
+            }
+        )
+        self.assertEqual(self.assess_sequence("leading-gap", upstream + self.sequence), [PASS] * 2)
 
     def test_same_primer_can_generate_an_off_target_amplicon(self):
         common = self.design["common_5to3"]
@@ -261,15 +298,25 @@ class SpecificityTests(unittest.TestCase):
             families=[],
         )
         output = self.root / "review"
-        run_specificity(
-            design_dir=design_dir,
-            context_dir=context_dir,
-            bundle_path=self.bundle_path,
-            settings_path=self.settings_path,
-            output_dir=output,
-        )
+        with patch(
+            "adzuki_gwas_analysis.primer_specificity.build_unresolved_index",
+            wraps=build_unresolved_index,
+        ) as index_builder:
+            run_specificity(
+                design_dir=design_dir,
+                context_dir=context_dir,
+                bundle_path=self.bundle_path,
+                settings_path=self.settings_path,
+                output_dir=output,
+            )
         self.assertIsNotNone(validate_provenance(output, required=True))
-        self.assertEqual(len(list(read_tsv(output / "specificity_review.tsv"))), 2)
+        review = list(read_tsv(output / "specificity_review.tsv"))
+        self.assertEqual(len(review), 2)
+        self.assertEqual(
+            {(r["max_mismatches"], r["exact_3prime_bases"]) for r in review},
+            {(str(self.settings["max_mismatches"]), str(self.settings["exact_3prime_bases"]))},
+        )
+        self.assertEqual(index_builder.call_count, 1)
         handoff = self.root / "handoff"
         run_assay_review(design_dir=design_dir, output_dir=handoff, specificity_dir=output)
         self.assertTrue((handoff / "primer_confirmation/specificity_review.tsv").is_file())

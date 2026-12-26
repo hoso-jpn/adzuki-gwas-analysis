@@ -33,11 +33,21 @@ REF参照しかないためALT primerの3′末端が一致しない問題を、
 
 全contigを検索し、primer_hits.tsv/amplicons.tsvにhit・向き・mismatch・予測断片を残す。
 意図した断片が1つで他の予測断片がなければpassed_within_declared_reference_and_rules。
-余分な断片・標的不在はfailed、参照にN等の未解決塩基があればambiguous。
+余分な断片・標的不在はfailed。N等の未解決塩基は、その設計で探索した窓に入る場合だけ
+ambiguousとする（failedが優先）。具体的には、(1) 予測した断片（意図した断片を含む）の
+区間に未解決塩基がある場合、(2) 見つかったhitと内向きに対になり`max_offtarget_product_bp`
+以内に収まる位置で、未解決塩基を含む窓にprimerが結合し得る（未解決塩基をwildcardとし、
+解決済み塩基で3′ seed完全一致かつmismatch上限以内）場合。これ以外の位置のN
+（実assemblyのgapなど）は判定に影響しない。両端とも未解決配列の中にしかない産物は
+探索できず、未提供assemblyと同様に範囲外とする。未解決塩基の位置は実行ごとに1回だけ
+contigを走査して索引化し、設計×反応ごとに全参照をPythonで走査しない。
+ただしseed検索のための参照配列の読み出しは設計×反応×contigごとに行うため、
+実ゲノム規模の実行時間は別途測定が必要。
 設定した参照サイズ/contig/設計数/hit数上限を超えれば停止し、部分的なpassを納品しない。
 seed候補window数と予測amplicon数にも予算を設ける。予算超過は未解決として停止する。
 `reference_search_scope=supplied_reference_contigs_only`、
-`reference_completeness=not_assessed`を常に記録する。短い参照や部分的なassemblyでの
+`reference_completeness=not_assessed`と、判定に使った`max_mismatches`/
+`exact_3prime_bases`/`max_offtarget_product_bp`をspecificity_review.tsvに常に記録する。短い参照や部分的なassemblyでの
 passを「全ゲノム特異性確認済み」に読み替えない。seed候補window上限はprimer・contig・
 反応ごと、hit/amplicon上限は反応内の全contig累計にも適用する。
 
