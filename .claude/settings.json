@@ -91,7 +91,11 @@
       "Bash(git branch --delete --force *)",
       "Bash(rm -rf *)",
       "Bash(rm -fr *)",
-      "Read(/data/raw/**)"
+      "Read(/data/raw/**)",
+      "Read(/data/**/*.assoc.txt)",
+      "Read(/results/**/*.assoc.txt)",
+      "Read(/cases/**/*.assoc.txt)",
+      "Read(/deliveries/**/*.assoc.txt)"
     ]
   }
 }
