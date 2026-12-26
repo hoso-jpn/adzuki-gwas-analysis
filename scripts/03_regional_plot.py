@@ -1,7 +1,7 @@
 """Backward-compatible wrapper: regional association plot from GWAS summary statistics.
 
 Thin wrapper around
-:func:`adzuki_gwas_analysis.analysis.pipeline.run_single_regional` (see
+:func:`crop_gwas_evidence.analysis.pipeline.run_single_regional` (see
 Issue #3). Keeps the exact same ``--input``/``--chrom``/``--start``/
 ``--end``/``--output``/``--title`` arguments as before, but now looks up
 ``--input`` in the schema v1 manifest and validates it before plotting;
@@ -16,9 +16,9 @@ from pathlib import Path
 
 import pandas as pd
 
-from adzuki_gwas_analysis.analysis.pipeline import run_single_regional
-from adzuki_gwas_analysis.errors import GwasContractError
-from adzuki_gwas_analysis.manifest import load_manifest
+from crop_gwas_evidence.analysis.pipeline import run_single_regional
+from crop_gwas_evidence.errors import GwasContractError
+from crop_gwas_evidence.manifest import load_manifest
 
 MANIFEST_PATH = Path("manifest.toml")
 

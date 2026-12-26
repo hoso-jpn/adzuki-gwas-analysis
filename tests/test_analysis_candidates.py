@@ -1,7 +1,7 @@
-"""Unit tests for adzuki_gwas_analysis.analysis.candidates.
+"""Unit tests for crop_gwas_evidence.analysis.candidates.
 
 Pure in-memory tests -- no file I/O. ``_significant_df`` builds inputs shaped exactly like
-:func:`adzuki_gwas_analysis.analysis.diagnostics.build_significant_variants_table`'s return
+:func:`crop_gwas_evidence.analysis.diagnostics.build_significant_variants_table`'s return
 value, without going through Bonferroni/BH computation itself (that is
 tests/test_analysis_statistics.py's and tests/test_analysis_diagnostics.py's job).
 """
@@ -12,7 +12,7 @@ import unittest
 
 import pandas as pd
 
-from adzuki_gwas_analysis.analysis.candidates import (
+from crop_gwas_evidence.analysis.candidates import (
     ASSOCIATION_PEAKS_COLUMNS,
     CANDIDATE_RANKING_COLUMNS,
     CANDIDATE_SNPS_COLUMNS,
@@ -20,7 +20,7 @@ from adzuki_gwas_analysis.analysis.candidates import (
     build_candidates_result,
     validate_clustering_distance,
 )
-from adzuki_gwas_analysis.analysis.diagnostics import SIGNIFICANT_VARIANTS_COLUMNS
+from crop_gwas_evidence.analysis.diagnostics import SIGNIFICANT_VARIANTS_COLUMNS
 
 
 def _significant_df(rows: list[dict[str, object]]) -> pd.DataFrame:

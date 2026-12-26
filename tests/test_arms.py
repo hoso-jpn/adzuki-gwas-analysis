@@ -3,12 +3,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from adzuki_gwas_analysis.arms import PrimerSettings, design_candidate, run_arms
-from adzuki_gwas_analysis.context import run_context
-from adzuki_gwas_analysis.primer_metrics import complementary_run, tm_nn
-from adzuki_gwas_analysis.provenance import validate_provenance
-from adzuki_gwas_analysis.reference import reverse_complement
-from adzuki_gwas_analysis.tables import read_tsv
+from crop_gwas_evidence.arms import PrimerSettings, design_candidate, run_arms
+from crop_gwas_evidence.context import run_context
+from crop_gwas_evidence.primer_metrics import complementary_run, tm_nn
+from crop_gwas_evidence.provenance import validate_provenance
+from crop_gwas_evidence.reference import reverse_complement
+from crop_gwas_evidence.tables import read_tsv
 from tests.reference_support import write_bundle
 
 

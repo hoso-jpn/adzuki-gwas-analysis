@@ -1,4 +1,4 @@
-"""Unit tests for adzuki_gwas_analysis.analysis.region_config."""
+"""Unit tests for crop_gwas_evidence.analysis.region_config."""
 
 from __future__ import annotations
 
@@ -6,8 +6,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from adzuki_gwas_analysis.analysis.region_config import load_region_config
-from adzuki_gwas_analysis.errors import RegionConfigError
+from crop_gwas_evidence.analysis.region_config import load_region_config
+from crop_gwas_evidence.errors import RegionConfigError
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 REAL_REGIONS_CONFIG_PATH = REPO_ROOT / "config" / "water_permeability_regions.toml"

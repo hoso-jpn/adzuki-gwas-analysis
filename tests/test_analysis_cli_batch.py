@@ -1,4 +1,4 @@
-"""Unit tests for the ``batch`` subcommand of adzuki_gwas_analysis.analysis.cli.
+"""Unit tests for the ``batch`` subcommand of crop_gwas_evidence.analysis.cli.
 
 A separate file from tests/test_analysis_cli.py and tests/test_analysis_cli_diagnostics.py
 (both left unmodified by this Issue) so those pre-existing modules' diffs stay empty.
@@ -13,7 +13,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from adzuki_gwas_analysis.analysis.cli import main
+from crop_gwas_evidence.analysis.cli import main
 from tests.analysis_support import write_full_manifest, write_six_dataset_files
 
 _DATASET_IDS_IN_MANIFEST_ORDER: tuple[str, ...] = (
@@ -91,7 +91,7 @@ class BatchCommandTests(BatchCliTestCase):
             self.assertIn(dataset_id, output)
 
     def test_output_dir_is_required(self) -> None:
-        module = importlib.import_module("adzuki_gwas_analysis.analysis.cli")
+        module = importlib.import_module("crop_gwas_evidence.analysis.cli")
         parser = module._build_parser()
         buf = io.StringIO()
         with contextlib.redirect_stderr(buf), self.assertRaises(SystemExit) as ctx:
@@ -100,13 +100,13 @@ class BatchCommandTests(BatchCliTestCase):
         self.assertIn("--output-dir", buf.getvalue())
 
     def test_no_dataset_id_argument_exists(self) -> None:
-        module = importlib.import_module("adzuki_gwas_analysis.analysis.cli")
+        module = importlib.import_module("crop_gwas_evidence.analysis.cli")
         parser = module._build_parser()
         args = parser.parse_args(["batch", "--output-dir", "/tmp/whatever-batch-dir"])
         self.assertFalse(hasattr(args, "dataset_id"))
 
     def test_default_alpha_fdr_level_threshold(self) -> None:
-        module = importlib.import_module("adzuki_gwas_analysis.analysis.cli")
+        module = importlib.import_module("crop_gwas_evidence.analysis.cli")
         parser = module._build_parser()
         args = parser.parse_args(["batch", "--output-dir", "/tmp/whatever-batch-dir-2"])
         self.assertEqual(args.alpha, module.DEFAULT_ALPHA)
@@ -158,7 +158,7 @@ class ExistingSevenSubcommandsUnaffectedTests(BatchCliTestCase):
     """Pins that adding `batch`/`candidates`/`report` did not change any prior subcommand."""
 
     def test_all_ten_subcommands_are_registered(self) -> None:
-        module = importlib.import_module("adzuki_gwas_analysis.analysis.cli")
+        module = importlib.import_module("crop_gwas_evidence.analysis.cli")
         parser = module._build_parser()
         subparsers_action = next(
             action
@@ -182,7 +182,7 @@ class ExistingSevenSubcommandsUnaffectedTests(BatchCliTestCase):
         )
 
     def test_existing_subcommands_output_dir_and_output_contract_unchanged(self) -> None:
-        module = importlib.import_module("adzuki_gwas_analysis.analysis.cli")
+        module = importlib.import_module("crop_gwas_evidence.analysis.cli")
         parser = module._build_parser()
 
         for command in ("manhattan", "qq", "regions", "all"):
@@ -204,7 +204,7 @@ class ExistingSevenSubcommandsUnaffectedTests(BatchCliTestCase):
         self.assertEqual(diagnostics_args.fdr_level, module.DEFAULT_FDR_LEVEL)
 
     def test_diagnostics_output_dir_still_required(self) -> None:
-        module = importlib.import_module("adzuki_gwas_analysis.analysis.cli")
+        module = importlib.import_module("crop_gwas_evidence.analysis.cli")
         parser = module._build_parser()
         buf = io.StringIO()
         with contextlib.redirect_stderr(buf), self.assertRaises(SystemExit):

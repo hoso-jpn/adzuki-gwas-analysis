@@ -1,7 +1,7 @@
 # GWAS summary-statistics input contract
 
 This document describes the input-contract and validation infrastructure added in
-[Issue #1](https://github.com/hoso-jpn/adzuki-gwas-analysis/issues/1): a machine-readable
+[Issue #1](https://github.com/hoso-jpn/crop-gwas-evidence/issues/1): a machine-readable
 manifest plus a schema validator for the 6 public GWAS summary-statistics files this
 repository re-analyzes. It does **not** describe a GWAS re-analysis pipeline, LD analysis,
 population-structure correction, or genomic-selection training -- see
@@ -11,7 +11,7 @@ population-structure correction, or genomic-selection training -- see
 
 This repository re-analyzes and visualizes **already-computed public GWAS summary
 statistics** (per-variant effect size, standard error, and p-values). It is not a
-genotype/phenotype analysis pipeline, and the `src/adzuki_gwas_analysis` package added by
+genotype/phenotype analysis pipeline, and the `src/crop_gwas_evidence` package added by
 Issue #1 only validates that a summary-statistics file matches its declared input
 contract -- it does not perform or re-run any statistical test.
 
@@ -119,7 +119,7 @@ in addition to the full schema/row validation.
 
 ```bash
 uv sync --locked
-uv run adzuki-gwas-validate --manifest manifest.toml --data-dir data/raw
+uv run crop-gwas-validate --manifest manifest.toml --data-dir data/raw
 ```
 
 Add `--output result.json` to also write a machine-readable JSON summary (dataset ID,
@@ -147,9 +147,9 @@ migrate the existing analysis scripts (`scripts/01_manhattan_plot.py` through
 `results/water_permeability/` artifact. Migrating those scripts to use this validator/loader
 is tracked as a follow-up issue.
 
-[Issue #3](https://github.com/hoso-jpn/adzuki-gwas-analysis/issues/3) is that follow-up: it
+[Issue #3](https://github.com/hoso-jpn/crop-gwas-evidence/issues/3) is that follow-up: it
 migrates the `miyagi_water_permeability` scripts above onto `validate_dataset()` and adds
-`src/adzuki_gwas_analysis/analysis/` and the `adzuki-gwas-analyze` CLI, without changing the
+`src/crop_gwas_evidence/analysis/` and the `crop-gwas-analyze` CLI, without changing the
 schema v1 contract itself. The other 5 datasets are not yet migrated.
 `results/water_permeability/top_snps.tsv` still has a known, unresolved reproducibility gap
 (no script producing it exists anywhere in this repository's git history) that remains

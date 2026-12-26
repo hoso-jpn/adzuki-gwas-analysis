@@ -1,4 +1,4 @@
-"""Unit tests for adzuki_gwas_analysis.analysis.report.run_report (happy-path behavior).
+"""Unit tests for crop_gwas_evidence.analysis.report.run_report (happy-path behavior).
 
 Every test uses a real, small candidate-enabled ``batch`` output built by
 :func:`tests.analysis_support.build_candidate_enabled_batch_fixture`. Failure/atomicity
@@ -15,8 +15,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from adzuki_gwas_analysis.analysis.report import run_report
-from adzuki_gwas_analysis.loader import compute_sha256
+from crop_gwas_evidence.analysis.report import run_report
+from crop_gwas_evidence.loader import compute_sha256
 from tests.analysis_support import build_candidate_enabled_batch_fixture
 
 _ALLOWLISTED_PER_DATASET_SUFFIXES = (

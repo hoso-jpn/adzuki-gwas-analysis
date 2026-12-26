@@ -1,4 +1,4 @@
-"""Unit tests for adzuki_gwas_analysis.analysis.loader."""
+"""Unit tests for crop_gwas_evidence.analysis.loader."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from adzuki_gwas_analysis.analysis.loader import ANALYSIS_COLUMNS, load_analysis_frame
+from crop_gwas_evidence.analysis.loader import ANALYSIS_COLUMNS, load_analysis_frame
 from tests.analysis_support import write_dataset_file
 
 _ROWS = [

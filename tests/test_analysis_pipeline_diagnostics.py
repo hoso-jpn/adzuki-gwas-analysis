@@ -1,4 +1,4 @@
-"""Unit tests for adzuki_gwas_analysis.analysis.pipeline.run_diagnostics.
+"""Unit tests for crop_gwas_evidence.analysis.pipeline.run_diagnostics.
 
 A separate file from tests/test_analysis_pipeline.py (which this Issue leaves
 unmodified) so the pre-existing test module's diff stays empty. Every test
@@ -16,8 +16,8 @@ from unittest import mock
 
 import pandas as pd
 
-from adzuki_gwas_analysis.analysis import pipeline
-from adzuki_gwas_analysis.errors import DatasetValidationFailedError, LoadedPvalueCountMismatchError
+from crop_gwas_evidence.analysis import pipeline
+from crop_gwas_evidence.errors import DatasetValidationFailedError, LoadedPvalueCountMismatchError
 from tests.analysis_support import write_dataset_file, write_manifest
 
 _VALID_ROWS = [
@@ -95,9 +95,7 @@ class RunDiagnosticsTests(DiagnosticsPipelineTestCase):
 
     def test_loader_not_called_when_validation_fails(self) -> None:
         self._write_invalid_dataset()
-        with mock.patch(
-            "adzuki_gwas_analysis.analysis.pipeline.load_analysis_frame"
-        ) as mocked_load:
+        with mock.patch("crop_gwas_evidence.analysis.pipeline.load_analysis_frame") as mocked_load:
             with self.assertRaises(DatasetValidationFailedError):
                 pipeline.run_diagnostics(
                     manifest_path=self.manifest_path,
@@ -193,7 +191,7 @@ class RunDiagnosticsTests(DiagnosticsPipelineTestCase):
 
         with (
             mock.patch(
-                "adzuki_gwas_analysis.analysis.pipeline.load_analysis_frame",
+                "crop_gwas_evidence.analysis.pipeline.load_analysis_frame",
                 side_effect=_truncating_loader,
             ),
             self.assertRaises(LoadedPvalueCountMismatchError) as ctx,
@@ -219,7 +217,7 @@ class RunDiagnosticsTests(DiagnosticsPipelineTestCase):
             pvalue_columns=dataclasses.replace(real_manifest.pvalue_columns, primary="af"),
         )
         with mock.patch(
-            "adzuki_gwas_analysis.analysis.pipeline.load_manifest", return_value=patched_manifest
+            "crop_gwas_evidence.analysis.pipeline.load_manifest", return_value=patched_manifest
         ):
             outcome = pipeline.run_diagnostics(
                 manifest_path=self.manifest_path,

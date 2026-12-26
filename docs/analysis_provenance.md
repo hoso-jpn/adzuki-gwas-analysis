@@ -4,9 +4,9 @@
 `--record-provenance`を付け、レポート生成には`--require-provenance`を付ける。
 
 ```bash
-uv run adzuki-gwas-analyze batch --manifest manifest.toml --data-dir data/raw \
+uv run crop-gwas-analyze batch --manifest manifest.toml --data-dir data/raw \
   --clustering-distance 1000 --record-provenance --output-dir /case/analysis
-uv run adzuki-gwas-analyze report --analysis-dir /case/analysis \
+uv run crop-gwas-analyze report --analysis-dir /case/analysis \
   --require-provenance --output-dir /case/delivery
 ```
 

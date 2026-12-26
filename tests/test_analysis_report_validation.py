@@ -1,4 +1,4 @@
-"""Unit tests for adzuki_gwas_analysis.analysis.report_validation.validate_analysis_dir.
+"""Unit tests for crop_gwas_evidence.analysis.report_validation.validate_analysis_dir.
 
 Every test uses a real, small candidate-enabled ``batch`` output built by
 :func:`tests.analysis_support.build_candidate_enabled_batch_fixture` (which itself calls the
@@ -15,9 +15,9 @@ from pathlib import Path
 
 import pandas as pd
 
-from adzuki_gwas_analysis.analysis import batch
-from adzuki_gwas_analysis.analysis.report_validation import validate_analysis_dir
-from adzuki_gwas_analysis.errors import (
+from crop_gwas_evidence.analysis import batch
+from crop_gwas_evidence.analysis.report_validation import validate_analysis_dir
+from crop_gwas_evidence.errors import (
     ReportRequiresCandidateEnabledBatchError,
     ReportSourceInconsistentError,
     ReportSourcePathUnsafeError,

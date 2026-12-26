@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-adzuki-gwas-analysis: 公開GWAS summary statistics（Chien et al. 2025 / Dryad）の再解析・
+crop-gwas-evidence: 公開GWAS summary statistics（Chien et al. 2025 / Dryad）の再解析・
 可視化リポジトリ。背景・データ出典・全コマンド一覧は README.md と
 docs/gwas_input_contract.md が正。ここにはコードから自明でない制約と正規コマンドのみ置く。
 
@@ -22,22 +22,22 @@ git diff --check
 ```
 
 - ruff の対象は `src tests scripts` の3つ。mypy は `src` のみ（strict）。`ruff format --check` を省略しない。
-- matplotlib はヘッドレス実行のため `MPLBACKEND=Agg` を付ける。`src/adzuki_gwas_analysis/analysis/plotting.py`
+- matplotlib はヘッドレス実行のため `MPLBACKEND=Agg` を付ける。`src/crop_gwas_evidence/analysis/plotting.py`
   は意図的に `matplotlib.use()` を呼ばないので、この環境変数の指定を省略しない。
 - テストは tests/fixtures/ の合成データのみを読む。data/raw/ が無くても全テストが通る設計。
   テストが raw データを要求し始めたら設計が壊れている。
 
 ## パッケージ構造の責務分離
 
-- `src/adzuki_gwas_analysis/`（manifest / schema / validate / loader）: Dryad入力契約の
+- `src/crop_gwas_evidence/`（manifest / schema / validate / loader）: Dryad入力契約の
   検証層。`loader.py` はストリーミング専用で DataFrame を返さない。
-- `src/adzuki_gwas_analysis/analysis/`: 検証済みデータに対する解析・プロット層。
+- `src/crop_gwas_evidence/analysis/`: 検証済みデータに対する解析・プロット層。
   `analysis/loader.py` は検証成功後にのみ呼ばれる別のDataFrame loaderで、この2層分離は
   「validation後に1データセットずつ解析する」設計方針の基盤。呼び出し側も複数DataFrameを
   同時に保持してはならない（loaderの呼び出し方自体は複数回呼べるため、保証ではなく方針）。統合しない。
 - `scripts/01`-`04`: `analysis/` の薄いbackward-compatibleラッパー。tracked な
   `plots/`/`results/water_permeability/` の既存ファイル名・配置を再現する経路。
-- `adzuki-gwas-analyze`（unified CLI）の `all`/`regions` は単一 `--output-dir` へまとめて
+- `crop-gwas-analyze`（unified CLI）の `all`/`regions` は単一 `--output-dir` へまとめて
   書き出す bundle コマンドであり、tracked成果物の再現コマンドではない（README参照）。
   実データで動作確認するときは常に一時 output directory（`mktemp -d` 等）へ出力し、
   `plots/`/`results/` を直接指定しない。
@@ -90,7 +90,7 @@ git diff --check
 
 - `pval` は likelihood ratio test (LRT) p-value。`p_wald` / `p_score` も検証対象だが primary ではない。
 - `1e-5`（`--threshold`）は legacy visualization threshold。Bonferroni補正や genome-wide
-  significance と表現しない。`--threshold`は`adzuki-gwas-analyze diagnostics`の
+  significance と表現しない。`--threshold`は`crop-gwas-analyze diagnostics`の
   `--alpha`/`--fdr-level`とは無関係で、`diagnostics`が既存subcommandの挙動を変えることはない。
 - multiple-testing familyは「1 dataset_id × manifest.pvalue_columns.primary × その
   ファイルでschema v1 validationを通過した全variant」に固定。6ファイル・Miyagi/Shumari・

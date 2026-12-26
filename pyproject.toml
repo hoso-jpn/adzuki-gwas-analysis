@@ -1,7 +1,7 @@
 [project]
-name = "adzuki-gwas-analysis"
+name = "crop-gwas-evidence"
 version = "0.1.0"
-description = "Input contract and validation infrastructure for public adzuki bean GWAS summary statistics"
+description = "Evidence pipeline for public GWAS summary statistics of diploid crops (adzuki bean as the validated example)"
 readme = "README.md"
 requires-python = ">=3.11,<3.12"
 license = { text = "MIT" }
@@ -13,8 +13,11 @@ dependencies = [
 ]
 
 [project.scripts]
-adzuki-gwas-validate = "adzuki_gwas_analysis.cli:main"
-adzuki-gwas-analyze = "adzuki_gwas_analysis.analysis.cli:main"
+crop-gwas-validate = "crop_gwas_evidence.cli:main"
+crop-gwas-analyze = "crop_gwas_evidence.analysis.cli:main"
+# Deprecated aliases kept so existing scripts keep working; use crop-gwas-* instead.
+adzuki-gwas-validate = "crop_gwas_evidence.cli:main"
+adzuki-gwas-analyze = "crop_gwas_evidence.analysis.cli:main"
 
 [project.optional-dependencies]
 thermodynamics = ["primer3-py==2.3.1"]
@@ -32,7 +35,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/adzuki_gwas_analysis"]
+packages = ["src/crop_gwas_evidence"]
 
 [tool.ruff]
 line-length = 100
@@ -45,5 +48,5 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 [tool.mypy]
 python_version = "3.11"
 strict = true
-packages = ["adzuki_gwas_analysis"]
+packages = ["crop_gwas_evidence"]
 mypy_path = "src"

@@ -1,4 +1,4 @@
-"""Failure/staging/transaction tests for adzuki_gwas_analysis.analysis.batch.run_batch.
+"""Failure/staging/transaction tests for crop_gwas_evidence.analysis.batch.run_batch.
 
 Every scenario here must leave behind no partial batch output: --output-dir must not
 exist (or, if it pre-existed empty, must remain empty) and the staging directory created
@@ -12,7 +12,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from adzuki_gwas_analysis.analysis import batch
+from crop_gwas_evidence.analysis import batch
 from tests.analysis_support import write_full_manifest, write_six_dataset_files
 
 _DATASET_IDS_IN_MANIFEST_ORDER: tuple[str, ...] = (
@@ -72,7 +72,7 @@ class BatchFailureTestCase(unittest.TestCase):
             return path
 
         with mock.patch(
-            "adzuki_gwas_analysis.analysis.batch.tempfile.mkdtemp",
+            "crop_gwas_evidence.analysis.batch.tempfile.mkdtemp",
             side_effect=_recording_mkdtemp,
         ):
             batch.run_batch(
@@ -122,7 +122,7 @@ class LoadFailureTests(BatchFailureTestCase):
 
         with (
             mock.patch(
-                "adzuki_gwas_analysis.analysis.batch.load_analysis_frame",
+                "crop_gwas_evidence.analysis.batch.load_analysis_frame",
                 side_effect=_failing_on_fourth,
             ),
             self.assertRaises(OSError),
@@ -147,7 +147,7 @@ class PlottingFailureTests(BatchFailureTestCase):
 
         with (
             mock.patch(
-                "adzuki_gwas_analysis.analysis.batch.plot_manhattan", side_effect=_failing_on_third
+                "crop_gwas_evidence.analysis.batch.plot_manhattan", side_effect=_failing_on_third
             ),
             self.assertRaises(RuntimeError),
         ):
@@ -167,9 +167,7 @@ class PlottingFailureTests(BatchFailureTestCase):
             return original(*args, **kwargs)
 
         with (
-            mock.patch(
-                "adzuki_gwas_analysis.analysis.batch.plot_qq", side_effect=_failing_on_third
-            ),
+            mock.patch("crop_gwas_evidence.analysis.batch.plot_qq", side_effect=_failing_on_third),
             self.assertRaises(RuntimeError),
         ):
             self._run_batch_recording_staging_dir()
@@ -193,7 +191,7 @@ class TsvWriteFailureTests(BatchFailureTestCase):
 
         with (
             mock.patch(
-                "adzuki_gwas_analysis.analysis.batch.atomic_write_tsv",
+                "crop_gwas_evidence.analysis.batch.atomic_write_tsv",
                 side_effect=_failing_on_third_call,
             ),
             self.assertRaises(OSError),
@@ -216,7 +214,7 @@ class TsvWriteFailureTests(BatchFailureTestCase):
 
         with (
             mock.patch(
-                "adzuki_gwas_analysis.analysis.batch.atomic_write_tsv",
+                "crop_gwas_evidence.analysis.batch.atomic_write_tsv",
                 side_effect=_failing_on_last_call,
             ),
             self.assertRaises(OSError),
@@ -259,7 +257,7 @@ class PublishFailureTests(BatchFailureTestCase):
 
         with (
             mock.patch(
-                "adzuki_gwas_analysis.analysis.batch.os.replace",
+                "crop_gwas_evidence.analysis.batch.os.replace",
                 side_effect=_fail_only_on_final_publish,
             ),
             self.assertRaises(OSError),
@@ -307,7 +305,7 @@ class InvalidParameterTests(BatchFailureTestCase):
     def test_invalid_alpha_never_creates_a_staging_directory(self) -> None:
         self._write_all_six_valid()
         with (
-            mock.patch("adzuki_gwas_analysis.analysis.batch.tempfile.mkdtemp") as mocked_mkdtemp,
+            mock.patch("crop_gwas_evidence.analysis.batch.tempfile.mkdtemp") as mocked_mkdtemp,
             self.assertRaises(ValueError),
         ):
             batch.run_batch(

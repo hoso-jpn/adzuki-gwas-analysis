@@ -1,6 +1,6 @@
-"""Unit tests for adzuki_gwas_analysis.validate, using small deterministic fixtures.
+"""Unit tests for crop_gwas_evidence.validate, using small deterministic fixtures.
 
-Every test here builds its own :class:`~adzuki_gwas_analysis.manifest.DatasetEntry`
+Every test here builds its own :class:`~crop_gwas_evidence.manifest.DatasetEntry`
 directly (rather than round-tripping through a manifest TOML file), pointing
 at one of the small fixtures under ``tests/fixtures/``. Checksums and row
 counts are computed from the fixture itself at test time via the same
@@ -13,9 +13,9 @@ from __future__ import annotations
 import unittest
 from pathlib import Path
 
-from adzuki_gwas_analysis.loader import compute_sha256, count_data_rows
-from adzuki_gwas_analysis.manifest import DatasetEntry
-from adzuki_gwas_analysis.validate import validate_dataset
+from crop_gwas_evidence.loader import compute_sha256, count_data_rows
+from crop_gwas_evidence.manifest import DatasetEntry
+from crop_gwas_evidence.validate import validate_dataset
 
 FIXTURES_DIR = Path(__file__).parent / "fixtures"
 

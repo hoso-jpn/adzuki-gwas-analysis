@@ -5,12 +5,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from adzuki_gwas_analysis.chain_mapping import load_chain_metadata, map_chain
-from adzuki_gwas_analysis.cross_reference import CANDIDATE_FIELDS, run_cross_reference
-from adzuki_gwas_analysis.loader import compute_sha256
-from adzuki_gwas_analysis.provenance import validate_provenance
-from adzuki_gwas_analysis.reference import load_reference_bundle
-from adzuki_gwas_analysis.tables import read_tsv, write_tsv
+from crop_gwas_evidence.chain_mapping import load_chain_metadata, map_chain
+from crop_gwas_evidence.cross_reference import CANDIDATE_FIELDS, run_cross_reference
+from crop_gwas_evidence.loader import compute_sha256
+from crop_gwas_evidence.provenance import validate_provenance
+from crop_gwas_evidence.reference import load_reference_bundle
+from crop_gwas_evidence.tables import read_tsv, write_tsv
 from tests.reference_support import write_bundle
 
 

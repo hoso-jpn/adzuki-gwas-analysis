@@ -1,4 +1,4 @@
-"""Failure/staging/transaction tests for adzuki_gwas_analysis.analysis.report.run_report.
+"""Failure/staging/transaction tests for crop_gwas_evidence.analysis.report.run_report.
 
 Every scenario here must leave behind no partial delivery package: ``--output-dir`` must
 not exist (or, if it pre-existed empty, must remain empty) and the staging directory
@@ -20,7 +20,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from adzuki_gwas_analysis.analysis import report
+from crop_gwas_evidence.analysis import report
 from tests.analysis_support import build_candidate_enabled_batch_fixture
 
 #: The full delivery package has exactly this many files once every step succeeds --
@@ -48,7 +48,7 @@ class ReportFailureTestCase(unittest.TestCase):
             return path
 
         with mock.patch(
-            "adzuki_gwas_analysis.analysis.report.tempfile.mkdtemp",
+            "crop_gwas_evidence.analysis.report.tempfile.mkdtemp",
             side_effect=_recording_mkdtemp,
         ):
             report.run_report(analysis_dir=self.analysis_dir, output_dir=self.output_dir)
@@ -73,7 +73,7 @@ class MarkdownWriteFailureTests(ReportFailureTestCase):
 
         with (
             mock.patch(
-                "adzuki_gwas_analysis.analysis.report._atomic_write_text",
+                "crop_gwas_evidence.analysis.report._atomic_write_text",
                 side_effect=_fail_only_for_executive_summary,
             ),
             self.assertRaises(OSError),
@@ -94,7 +94,7 @@ class ArtifactCopyFailureTests(ReportFailureTestCase):
 
         with (
             mock.patch(
-                "adzuki_gwas_analysis.analysis.report.shutil.copyfile",
+                "crop_gwas_evidence.analysis.report.shutil.copyfile",
                 side_effect=_fail_only_for_target,
             ),
             self.assertRaises(OSError),
@@ -117,7 +117,7 @@ class ChecksumFailureTests(ReportFailureTestCase):
 
         with (
             mock.patch(
-                "adzuki_gwas_analysis.analysis.report.compute_sha256",
+                "crop_gwas_evidence.analysis.report.compute_sha256",
                 side_effect=_fail_on_analysis_report_checksum,
             ),
             self.assertRaises(OSError),
@@ -146,7 +146,7 @@ class ManifestWriteFailureTests(ReportFailureTestCase):
 
         with (
             mock.patch(
-                "adzuki_gwas_analysis.analysis.report._atomic_write_text",
+                "crop_gwas_evidence.analysis.report._atomic_write_text",
                 side_effect=_fail_only_for_run_manifest,
             ),
             self.assertRaises(OSError),
@@ -181,7 +181,7 @@ class PublishFailureTests(ReportFailureTestCase):
 
         with (
             mock.patch(
-                "adzuki_gwas_analysis.analysis.report.os.replace",
+                "crop_gwas_evidence.analysis.report.os.replace",
                 side_effect=_fail_only_on_final_publish,
             ),
             self.assertRaises(OSError),
@@ -195,7 +195,7 @@ class PublishFailureTests(ReportFailureTestCase):
 class InvalidAnalysisDirTests(ReportFailureTestCase):
     def test_missing_analysis_dir_never_creates_a_staging_directory(self) -> None:
         with (
-            mock.patch("adzuki_gwas_analysis.analysis.report.tempfile.mkdtemp") as mocked,
+            mock.patch("crop_gwas_evidence.analysis.report.tempfile.mkdtemp") as mocked,
             self.assertRaises(Exception),  # noqa: B017
         ):
             report.run_report(
@@ -205,7 +205,7 @@ class InvalidAnalysisDirTests(ReportFailureTestCase):
         self.assertFalse(self.output_dir.exists())
 
     def test_schema_v1_analysis_dir_never_creates_a_staging_directory(self) -> None:
-        from adzuki_gwas_analysis.analysis import batch
+        from crop_gwas_evidence.analysis import batch
         from tests.analysis_support import write_full_manifest, write_six_dataset_files
 
         data_dir = self.tmp_path / "no_candidates_data"
@@ -233,7 +233,7 @@ class InvalidAnalysisDirTests(ReportFailureTestCase):
         )
 
         with (
-            mock.patch("adzuki_gwas_analysis.analysis.report.tempfile.mkdtemp") as mocked,
+            mock.patch("crop_gwas_evidence.analysis.report.tempfile.mkdtemp") as mocked,
             self.assertRaises(Exception),  # noqa: B017
         ):
             report.run_report(analysis_dir=no_candidates_analysis_dir, output_dir=self.output_dir)

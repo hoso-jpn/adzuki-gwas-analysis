@@ -6,13 +6,13 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from adzuki_gwas_analysis.arms import run_arms
-from adzuki_gwas_analysis.assay_contract import IDENTITY_FIELDS, RESULT_FIELDS
-from adzuki_gwas_analysis.assay_metrics import assay_metrics, review_state
-from adzuki_gwas_analysis.assay_review import HISTORY_FIELDS, run_assay_review
-from adzuki_gwas_analysis.context import run_context
-from adzuki_gwas_analysis.provenance import validate_provenance
-from adzuki_gwas_analysis.tables import read_tsv, write_tsv
+from crop_gwas_evidence.arms import run_arms
+from crop_gwas_evidence.assay_contract import IDENTITY_FIELDS, RESULT_FIELDS
+from crop_gwas_evidence.assay_metrics import assay_metrics, review_state
+from crop_gwas_evidence.assay_review import HISTORY_FIELDS, run_assay_review
+from crop_gwas_evidence.context import run_context
+from crop_gwas_evidence.provenance import validate_provenance
+from crop_gwas_evidence.tables import read_tsv, write_tsv
 from tests.reference_support import write_bundle
 
 

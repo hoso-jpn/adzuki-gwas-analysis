@@ -1,5 +1,5 @@
 # Machine-readable input-contract manifest for the 6 Dryad GWAS
-# summary-statistics files (Issue #1: hoso-jpn/adzuki-gwas-analysis).
+# summary-statistics files (Issue #1: hoso-jpn/crop-gwas-evidence).
 #
 # Every checksum and row_count below was computed directly from the
 # downloaded, checksum-verified adzuki_GWAS_data.zip and its 6 extracted

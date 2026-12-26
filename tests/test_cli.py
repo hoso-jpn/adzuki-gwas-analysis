@@ -1,4 +1,4 @@
-"""Unit tests for adzuki_gwas_analysis.cli, exercised in-process (no subprocess).
+"""Unit tests for crop_gwas_evidence.cli, exercised in-process (no subprocess).
 
 Schema v1 requires a manifest to declare exactly the 6 canonical
 (reference, trait) datasets (PR #2 review, P1-1), so every CLI test that
@@ -21,8 +21,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from adzuki_gwas_analysis.cli import main
-from adzuki_gwas_analysis.loader import compute_sha256, count_data_rows
+from crop_gwas_evidence.cli import main
+from crop_gwas_evidence.loader import compute_sha256, count_data_rows
 
 FIXTURES_DIR = Path(__file__).parent / "fixtures"
 

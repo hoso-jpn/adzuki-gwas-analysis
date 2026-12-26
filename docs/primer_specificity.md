@@ -6,7 +6,7 @@
 
 ```bash
 uv sync --locked --extra thermodynamics
-uv run --extra thermodynamics python -m adzuki_gwas_analysis.primer_specificity \
+uv run --extra thermodynamics python -m crop_gwas_evidence.primer_specificity \
   --design-dir /case/arms --context-dir /case/context \
   --bundle-path /case/reference/reference_bundle.toml \
   --settings-path config/specificity.example.json --output-dir /case/primer-confirmation

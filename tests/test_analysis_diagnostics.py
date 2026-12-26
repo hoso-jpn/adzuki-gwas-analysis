@@ -1,4 +1,4 @@
-"""Unit tests for adzuki_gwas_analysis.analysis.diagnostics.
+"""Unit tests for crop_gwas_evidence.analysis.diagnostics.
 
 Pure in-memory tests -- no file I/O.
 """
@@ -10,7 +10,7 @@ import unittest
 import numpy as np
 import pandas as pd
 
-from adzuki_gwas_analysis.analysis.diagnostics import (
+from crop_gwas_evidence.analysis.diagnostics import (
     DIAGNOSTICS_SCHEMA_VERSION,
     SIGNIFICANT_VARIANTS_COLUMNS,
     DiagnosticsResult,
@@ -18,7 +18,7 @@ from adzuki_gwas_analysis.analysis.diagnostics import (
     build_summary_table,
     format_family_scope,
 )
-from adzuki_gwas_analysis.analysis.statistics import (
+from crop_gwas_evidence.analysis.statistics import (
     compute_bh,
     compute_bonferroni,
     compute_lambda_gc,

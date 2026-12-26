@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from adzuki_gwas_analysis.loader import compute_sha256
+from crop_gwas_evidence.loader import compute_sha256
 
 
 def write_bundle(

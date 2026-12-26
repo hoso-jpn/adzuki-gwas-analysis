@@ -1,13 +1,13 @@
-"""Unit tests for adzuki_gwas_analysis.schema, using small deterministic fixtures."""
+"""Unit tests for crop_gwas_evidence.schema, using small deterministic fixtures."""
 
 from __future__ import annotations
 
 import unittest
 from pathlib import Path
 
-from adzuki_gwas_analysis.errors import RowValidationError, SchemaError
-from adzuki_gwas_analysis.loader import iter_data_rows, read_header
-from adzuki_gwas_analysis.schema import REQUIRED_COLUMNS, validate_header, validate_row
+from crop_gwas_evidence.errors import RowValidationError, SchemaError
+from crop_gwas_evidence.loader import iter_data_rows, read_header
+from crop_gwas_evidence.schema import REQUIRED_COLUMNS, validate_header, validate_row
 
 FIXTURES_DIR = Path(__file__).parent / "fixtures"
 

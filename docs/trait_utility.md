@@ -6,7 +6,7 @@ assayの`population_validated`は、宣言した集団での**遺伝型判定**�
 追加し、assayだけのtrait utilityは常にnot_assessedとする。
 
 ```bash
-uv run python -m adzuki_gwas_analysis.trait_utility \
+uv run python -m crop_gwas_evidence.trait_utility \
   --assay-dir /case/assay-review --output-dir /case/trait-review
 ```
 

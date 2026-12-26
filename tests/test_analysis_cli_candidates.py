@@ -1,4 +1,4 @@
-"""Unit tests for the ``candidates`` subcommand of adzuki_gwas_analysis.analysis.cli.
+"""Unit tests for the ``candidates`` subcommand of crop_gwas_evidence.analysis.cli.
 
 A separate file from tests/test_analysis_cli.py / tests/test_analysis_cli_diagnostics.py
 (left unmodified by this Issue) so those pre-existing modules' diffs stay empty.
@@ -12,7 +12,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from adzuki_gwas_analysis.analysis.cli import main
+from crop_gwas_evidence.analysis.cli import main
 from tests.analysis_support import write_dataset_file, write_manifest
 
 _VALID_ROWS = [

@@ -8,14 +8,14 @@ from pathlib import Path
 import numpy as np
 from scipy import stats
 
-from adzuki_gwas_analysis.gwas_validation import compare_results
-from adzuki_gwas_analysis.individual_gwas import run_individual_gwas
-from adzuki_gwas_analysis.individual_inputs import load_config, load_individual_inputs
-from adzuki_gwas_analysis.loader import compute_sha256
-from adzuki_gwas_analysis.mixed_model import fit_null, test_marker
-from adzuki_gwas_analysis.provenance import validate_provenance
-from adzuki_gwas_analysis.reference import load_reference_bundle
-from adzuki_gwas_analysis.tables import read_tsv, write_tsv
+from crop_gwas_evidence.gwas_validation import compare_results
+from crop_gwas_evidence.individual_gwas import run_individual_gwas
+from crop_gwas_evidence.individual_inputs import load_config, load_individual_inputs
+from crop_gwas_evidence.loader import compute_sha256
+from crop_gwas_evidence.mixed_model import fit_null, test_marker
+from crop_gwas_evidence.provenance import validate_provenance
+from crop_gwas_evidence.reference import load_reference_bundle
+from crop_gwas_evidence.tables import read_tsv, write_tsv
 from tests.reference_support import write_bundle
 
 

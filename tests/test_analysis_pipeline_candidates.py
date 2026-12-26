@@ -1,4 +1,4 @@
-"""Unit tests for adzuki_gwas_analysis.analysis.pipeline.run_candidates.
+"""Unit tests for crop_gwas_evidence.analysis.pipeline.run_candidates.
 
 A separate file from tests/test_analysis_pipeline_diagnostics.py (left unmodified by this
 Issue) so that module's diff stays empty. Every test uses tiny synthetic fixtures under a
@@ -13,8 +13,8 @@ from pathlib import Path
 
 import pandas as pd
 
-from adzuki_gwas_analysis.analysis import pipeline
-from adzuki_gwas_analysis.errors import DatasetValidationFailedError
+from crop_gwas_evidence.analysis import pipeline
+from crop_gwas_evidence.errors import DatasetValidationFailedError
 from tests.analysis_support import write_dataset_file, write_manifest
 
 # pval column (14th field): 1e-4, 4e-2, 2e-4, 8e-3. With alpha=0.05/m=4, the Bonferroni

@@ -1,4 +1,4 @@
-"""Unit tests for the ``report`` subcommand of adzuki_gwas_analysis.analysis.cli.
+"""Unit tests for the ``report`` subcommand of crop_gwas_evidence.analysis.cli.
 
 A separate file from tests/test_analysis_cli.py / tests/test_analysis_cli_batch.py (left
 otherwise unmodified by this Issue, aside from the pre-existing subcommand-count pin) so
@@ -13,7 +13,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from adzuki_gwas_analysis.analysis.cli import main
+from crop_gwas_evidence.analysis.cli import main
 from tests.analysis_support import (
     build_candidate_enabled_batch_fixture,
     write_full_manifest,
@@ -63,7 +63,7 @@ class ReportCommandTests(ReportCliTestCase):
             self._run(["report", "--analysis-dir", str(self.analysis_dir)])
 
     def test_schema_v1_analysis_dir_exits_nonzero_with_actionable_message(self) -> None:
-        from adzuki_gwas_analysis.analysis import batch
+        from crop_gwas_evidence.analysis import batch
 
         data_dir = self.tmp_path / "no_candidates_data"
         data_dir.mkdir()
