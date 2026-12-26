@@ -1,8 +1,12 @@
 # CLAUDE.md
 
-crop-gwas-evidence: 公開GWAS summary statistics（Chien et al. 2025 / Dryad）の再解析・
-可視化リポジトリ。背景・データ出典・全コマンド一覧は README.md と
-docs/gwas_input_contract.md が正。ここにはコードから自明でない制約と正規コマンドのみ置く。
+crop-gwas-evidence: 二倍体作物GWASの証拠整理リポジトリ。中心は公開GWAS summary statistics
+（Chien et al. 2025 / Dryad）の検証・再解析・可視化・候補整理・レポート生成で、opt-in経路として
+参照ゲノム資産、候補周辺配列、ARMS assay設計・実験結果レビュー、プライマー計算確認
+（`primer_specificity`）、許可済み個体データによる量的形質GWAS（`individual_gwas`）を持つ。
+背景・データ出典・コマンドの正は docs/README.md（文書の目次）、docs/usage.md（全コマンド・オプション）、
+docs/scope_and_data.md（対象データ・適用範囲）、docs/gwas_input_contract.md（入力契約）。
+ここにはコードから自明でない規則・禁止事項・不変条件と、CIと同じ確認コマンドのみ置く。
 
 ## 環境（uv のみ）
 
@@ -18,12 +22,16 @@ uv run ruff check src tests scripts
 uv run ruff format --check src tests scripts
 uv run mypy src
 MPLBACKEND=Agg uv run python -m unittest discover -s tests -v
+uv sync --locked --extra thermodynamics
+uv run --extra thermodynamics python -m unittest tests.test_primer_specificity -v
 git diff --check
 ```
 
 - ruff の対象は `src tests scripts` の3つ。mypy は `src` のみ（strict）。`ruff format --check` を省略しない。
 - matplotlib はヘッドレス実行のため `MPLBACKEND=Agg` を付ける。`src/crop_gwas_evidence/analysis/plotting.py`
   は意図的に `matplotlib.use()` を呼ばないので、この環境変数の指定を省略しない。
+- `--extra thermodynamics` の2行は任意依存Primer3の熱力学計算の確認で、CIの
+  `Locked optional Primer3 calculations` ステップと同じ。省略しない。
 - テストは tests/fixtures/ の合成データのみを読む。data/raw/ が無くても全テストが通る設計。
   テストが raw データを要求し始めたら設計が壊れている。
 
@@ -32,46 +40,25 @@ git diff --check
 - `src/crop_gwas_evidence/`（manifest / schema / validate / loader）: Dryad入力契約の
   検証層。`loader.py` はストリーミング専用で DataFrame を返さない。
 - `src/crop_gwas_evidence/analysis/`: 検証済みデータに対する解析・プロット層。
-  `analysis/loader.py` は検証成功後にのみ呼ばれる別のDataFrame loaderで、この2層分離は
-  「validation後に1データセットずつ解析する」設計方針の基盤。呼び出し側も複数DataFrameを
-  同時に保持してはならない（loaderの呼び出し方自体は複数回呼べるため、保証ではなく方針）。統合しない。
+  `analysis/loader.py` は検証成功後にのみ呼ばれる別のDataFrame loader。この2層分離は
+  「validation後に1データセットずつ解析する」設計方針の基盤なので統合しない。呼び出し側も
+  複数DataFrameを同時に保持しない（loader自体は複数回呼べるため、保証ではなく方針）。
 - `scripts/01`-`04`: `analysis/` の薄いbackward-compatibleラッパー。tracked な
   `plots/`/`results/water_permeability/` の既存ファイル名・配置を再現する経路。
-- `crop-gwas-analyze`（unified CLI）の `all`/`regions` は単一 `--output-dir` へまとめて
-  書き出す bundle コマンドであり、tracked成果物の再現コマンドではない（README参照）。
-  実データで動作確認するときは常に一時 output directory（`mktemp -d` 等）へ出力し、
-  `plots/`/`results/` を直接指定しない。
-- `analysis/batch.py`の`batch` subcommandは6データセットをmanifest記載順に逐次処理する。
-  1データセットにつき validation 1回・DataFrame load 1回のみで、その同じDataFrameから
-  Manhattan/QQ/diagnosticsを全て作る（`analysis/pipeline.py`の`compute_diagnostics_result`
-  が「既にload済みのDataFrameから計算する」内部APIを提供する）。6件のDataFrameや
-  adjusted p-value配列を同時保持しない。出力はstaging directoryへ全25ファイルを作った後
-  `--output-dir`へ一括publishし、途中失敗時はstagingを削除して`--output-dir`を変更しない。
-- `analysis/candidates.py`（Issue #10）は`significant_variants.tsv`と同じ、既にload済みの
-  有意variant集合をインメモリで消費するpure関数のみ。raw fileの再読込・再検証は行わない。
-  `clustering_distance`（bp）はこのリポジトリ内にLDやQTL区間の推定根拠が無いため必須引数で
-  default値を持たない（`candidates` subcommandは required、`batch --clustering-distance`は
-  未指定なら候補抽出自体をskipするoptional拡張で、指定しない限りbatchの既存25ファイル出力・
-  `batch_summary.tsv`の`schema_version=1`は完全に不変）。物理距離クラスタは"signal"と呼び、
-  LD blockやQTL区間と表現しない。lead variantをcausal variantと表現しない。
-  `priority_tier`/`priority_reasons`はBonferroni/BH significance flagのみから決まる
-  downstream validation priorityであり、生物学的重要度ランキングや検証済みマーカーではない。
-  6データセット・Miyagi/Shumariを跨いだ候補の統合・共通rankingは行わない。
-- `analysis/report.py`（Issue #11）は`batch`成果物のconsumerであり、GWAS・candidate rankingの
-  再計算は一切行わない。`--analysis-dir`は`batch_summary.tsv`の`schema_version==2`
-  （candidate-enabled batch）のみを受け付け、schema_version=1は
-  `ReportRequiresCandidateEnabledBatchError`で明示的にfailする（暗黙のclustering distanceを
-  設定しない）。`analysis/report_validation.py`が唯一のゲートで、全artifactを読み取り専用で
-  cross-checkしてからでないと`report_content.py`（pure関数、ファイルI/Oなし）が呼ばれない。
-  delivery packageへコピーするのは明示allowlist上のderived artifactsのみで、raw
-  `.assoc.txt`やディレクトリ丸ごとcopyは行わない。`software_versions.json`の
-  `analysis_generation_environment`は旧bundleでは`"unavailable_from_source_artifacts"`。
-  `--record-provenance`で生成したbundleはprovenance.pyで検証し元の環境を継承する。
-  納品には`report --require-provenance`を用いる。report環境をanalysis環境と偽らない。
-  `platform.node()`（hostname）・
-  `os.environ`のdump・絶対パスをoutputへ含めない。生成物に生成時刻を含めない
-  （同じ入力から常に同一内容を再現できる設計）。output-dirの安全性チェックは
-  `analysis/output_safety.py`で`batch`と共有。
+- `crop-gwas-analyze` の `all`/`regions` は単一 `--output-dir` へまとめて書き出す bundle
+  コマンドで、tracked成果物の再現コマンドではない（docs/usage.md）。実データで動作確認する
+  ときは常に一時 output directory（`mktemp -d` 等）へ出力し、`plots/`/`results/` を直接指定しない。
+- `batch`: 1データセットにつき validation 1回・DataFrame load 1回のみ。同じDataFrameから
+  Manhattan/QQ/diagnosticsを作る（`analysis/pipeline.py`の`compute_diagnostics_result`）。
+  6件のDataFrameやadjusted p-value配列を同時保持しない。staging → 一括publishで、途中失敗時は
+  `--output-dir`を変更しない。詳細は docs/batch.md。
+- `candidates`（`analysis/candidates.py`）: 読み込み済みの有意variant集合を消費するpure関数のみ。
+  `clustering_distance`にdefault値を持たせない。`batch --clustering-distance`未指定時の
+  25ファイル出力・`schema_version=1`を変えない。詳細と不変条件は docs/candidates.md。
+- `report`（`analysis/report.py`）: `batch`成果物のconsumerで、GWAS・候補rankingを再計算しない。
+  `report_validation.py`が唯一のゲート、`report_content.py`はI/Oなしのpure関数。
+  report環境を解析環境と偽らない。生成時刻・hostname・`os.environ`・絶対パスを出力に含めない。
+  詳細と不変条件は docs/report.md、来歴は docs/analysis_provenance.md。
 
 ## データ
 
@@ -102,7 +89,7 @@ git diff --check
 - λGCは診断値のみ。test statisticやp-valueをλGCで再補正しない。λGC単独で population
   stratification/kinship/batch effect/polygenicityの原因を断定しない。df=1の根拠は
   Dryad metadata・GEMMA univariate LMMのモデル記述であり、論文本文Methodsは未確認
-  （README「Statistical Diagnostics」節参照）。
+  （docs/statistical_diagnostics.md参照）。
 - `batch`は6データセットそれぞれを独立したfamilyとして扱う。合計8,187,994行という数字は
   処理件数の合計であり、6データセットを1つの補正対象（共通family）として扱った結果では
   ない。MiyagiとShumariの座標を比較・結合しない。
