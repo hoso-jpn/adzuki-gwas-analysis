@@ -82,8 +82,8 @@ class EvidenceTests(unittest.TestCase):
         )
         row = dict(zip(columns, ("a", 1, "A", "C", "C", "A", 0.2, 0.1, 1.4), strict=True))
         left, right = self.root / "left.tsv", self.root / "right.tsv"
-        for path in (left, right):
-            write_tsv(path, columns, [row])
+        write_tsv(left, columns, [row])
+        write_tsv(right, columns, [{**row, "beta": 0.20000001}])
         contract = dict(
             dataset_id="synthetic",
             assembly_id="v1",
