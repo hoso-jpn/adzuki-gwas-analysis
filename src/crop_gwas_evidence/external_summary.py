@@ -61,7 +61,7 @@ REQUIRED_COLUMNS = (
 def load_metadata(path: Path, bundle: ReferenceBundle) -> dict[str, Any]:
     document = tomllib.loads(path.read_text(encoding="utf-8"))
     if type(document.get("schema_version")) is not int or document["schema_version"] != 1:
-        raise ValueError("unsupported customer summary schema")
+        raise ValueError("unsupported external summary schema")
     for key in REQUIRED_METADATA:
         required_text(document, key)
     if (
@@ -69,7 +69,7 @@ def load_metadata(path: Path, bundle: ReferenceBundle) -> dict[str, Any]:
         - set(REQUIRED_METADATA)
         - {"schema_version", "columns", "invalid_row_policy", "chi_square_df", "chi_square_basis"}
     ):
-        raise ValueError("unknown customer summary metadata field")
+        raise ValueError("unknown external summary metadata field")
     bundle.check_dataset(document["dataset_id"], document["reference"], document["assembly_id"])
     if document["species"] != bundle.species:
         raise ValueError("species metadata does not match reference bundle")
@@ -291,7 +291,7 @@ def adjust_and_cluster(
     return ordered
 
 
-def run_customer_summary(
+def run_external_summary(
     *,
     summary: Path,
     metadata_path: Path,
@@ -356,7 +356,7 @@ def run_customer_summary(
         write_json(stage / "statistical_diagnostics.json", diagnostics)
         finish_provenance(
             stage,
-            operation="customer_summary",
+            operation="external_summary",
             inputs=inputs,
             initial=initial,
             environment=environment,
@@ -384,9 +384,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--max-rows", type=int, default=1_000_000)
     args = parser.parse_args(argv)
     try:
-        run_customer_summary(**vars(args))
+        run_external_summary(**vars(args))
     except (ValueError, KeyError, OSError) as exc:
-        parser.exit(1, f"customer summary failed: {type(exc).__name__}: {exc}\n")
+        parser.exit(1, f"external summary failed: {type(exc).__name__}: {exc}\n")
     return 0
 
 

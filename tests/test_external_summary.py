@@ -4,12 +4,12 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from crop_gwas_evidence.customer_summary import (
+from crop_gwas_evidence.external_summary import (
     adjust_and_cluster,
     load_metadata,
     neg_log10_pvalue,
     normalize_row,
-    run_customer_summary,
+    run_external_summary,
 )
 from crop_gwas_evidence.provenance import validate_provenance
 from crop_gwas_evidence.reference import load_reference_bundle
@@ -120,7 +120,7 @@ class CustomerSummaryIntegrationTests(SummaryFixture, unittest.TestCase):
             "chrA\t2\tC\tG\tG\tC\t1\t0.2\t0.7\t25\t0.3\n"
         )
         output = self.root / "out"
-        run_customer_summary(
+        run_external_summary(
             summary=summary,
             metadata_path=self.metadata,
             bundle_path=self.bundle_path,
@@ -143,7 +143,7 @@ class CustomerSummaryIntegrationTests(SummaryFixture, unittest.TestCase):
         good = "chrA\t1\tA\tC\tA\tC\t2\t0.5\t0.001\t25\t0.8\n"
         summary.write_text(SUMMARY_HEADER + good + "chrA\t2\tC\tG\tG\tC\t1\t0\t0.7\t25\t0.3\n")
         output = self.root / "out"
-        run_customer_summary(
+        run_external_summary(
             summary=summary,
             metadata_path=self.metadata,
             bundle_path=self.bundle_path,
@@ -156,7 +156,7 @@ class CustomerSummaryIntegrationTests(SummaryFixture, unittest.TestCase):
         )
         summary.write_text(SUMMARY_HEADER + good + good)
         with self.assertRaisesRegex(ValueError, "duplicate"):
-            run_customer_summary(
+            run_external_summary(
                 summary=summary,
                 metadata_path=self.metadata,
                 bundle_path=self.bundle_path,

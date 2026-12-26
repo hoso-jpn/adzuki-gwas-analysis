@@ -1,4 +1,4 @@
-# 顧客summary statistics入力 v1
+# 外部summary statistics入力 v1
 
 既存のDryad専用6データセット契約を変更せず、別adapterとして受け入れる。
 一つのTSVとmetadata TOML、一つの検証済みreference bundleを使う。
@@ -7,7 +7,7 @@
 
 ```toml
 schema_version = 1
-dataset_id = "customer_trait"
+dataset_id = "external_trait"
 cohort_id = "cohort-1"
 analysis_id = "analysis-1"
 reference = "VERIFIED_REFERENCE"
@@ -40,7 +40,7 @@ effect_allele_frequency = "EAF" # optional
 ```
 
 ```bash
-uv run python -m crop_gwas_evidence.customer_summary \
+uv run python -m crop_gwas_evidence.external_summary \
   --summary /case/summary.tsv --metadata-path /case/summary.toml \
   --bundle-path /case/reference/reference_bundle.toml \
   --clustering-distance 1000 --output-dir /case/summary-report
@@ -71,5 +71,5 @@ columnsに`neg_log10_pvalue`を追加する。正のpとlog-pが両方ある場�
 成果物はnormalized_summary/candidate_snps/excluded_rows TSV、Manhattan/QQ PNG、
 statistical_diagnostics.json、analysis_report.md、生成時来歴。candidate_snpsは周辺配列抽出へ
 直接渡せる。物理距離signalはLD/QTLの証拠ではない。初期行数上限は100万行で、超過は
-部分結果を納品せず停止する。変更には`--max-rows`を明示し、実案件規模の性能は別途検証する。
+部分結果を出力せず停止する。変更には`--max-rows`を明示し、実データ規模の性能は別途検証する。
 個体別genotypeのない入力からGWAS・kinship・LD・GSを再実行しない。
