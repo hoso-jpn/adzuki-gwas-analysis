@@ -1,7 +1,7 @@
 # 候補SNPの周辺配列と近傍変異
 
 ```bash
-uv run python -m adzuki_gwas_analysis.context \
+uv run python -m crop_gwas_evidence.context \
   --candidate-table /case/analysis/candidate_snps.tsv \
   --bundle-path /case/reference/reference_bundle.toml \
   --dataset-id miyagi_water_permeability \

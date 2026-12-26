@@ -1,4 +1,4 @@
-"""Unit tests for adzuki_gwas_analysis.analysis.qq.
+"""Unit tests for crop_gwas_evidence.analysis.qq.
 
 Pure numeric tests -- no file I/O.
 """
@@ -9,7 +9,7 @@ import unittest
 
 import numpy as np
 
-from adzuki_gwas_analysis.analysis.qq import compute_qq_points
+from crop_gwas_evidence.analysis.qq import compute_qq_points
 
 
 class ComputeQqPointsTests(unittest.TestCase):

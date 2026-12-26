@@ -7,7 +7,7 @@ Miyagi/Shumariの実対応資産を取得・検証したことを意味しない
 ## 入力・実行
 
 ```bash
-uv run python -m adzuki_gwas_analysis.cross_reference \
+uv run python -m crop_gwas_evidence.cross_reference \
   --source-table deliveries/source/candidate_snps.tsv \
   --source-bundle cases/example/source/reference_bundle.toml \
   --target-table deliveries/target/candidate_snps.tsv \

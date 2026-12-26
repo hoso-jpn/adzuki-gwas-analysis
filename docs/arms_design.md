@@ -1,7 +1,7 @@
 # ARMSプライマーの計算候補
 
 ```bash
-uv run python -m adzuki_gwas_analysis.arms \
+uv run python -m crop_gwas_evidence.arms \
   --context-dir /case/context --config config/primer_design.toml \
   --output-dir /case/arms
 ```

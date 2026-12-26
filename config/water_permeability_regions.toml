@@ -1,5 +1,5 @@
 # Post-hoc visualization windows for the Miyagi water-permeability GWAS
-# summary statistics, for use with `adzuki-gwas-analyze regions` /
+# summary statistics, for use with `crop-gwas-analyze regions` /
 # `top-variants` / `all`.
 #
 # IMPORTANT: these 5 windows were chosen post-hoc by visual inspection of the

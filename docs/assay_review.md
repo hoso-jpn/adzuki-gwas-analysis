@@ -9,7 +9,7 @@ Issue #22。#14の計算設計を実験担当者に引き渡し、返却され�
 来歴が整合する `arms_design` バンドルを指定する。実験前は結果を付けずに実行できる。
 
 ```bash
-uv run python -m adzuki_gwas_analysis.assay_review \
+uv run python -m crop_gwas_evidence.assay_review \
   --design-dir deliveries/arms-design --output-dir deliveries/assay-handoff
 ```
 
@@ -22,7 +22,7 @@ uv run python -m adzuki_gwas_analysis.assay_review \
 実験後は結果TSVと測定・レビューのmetadataを一緒に指定する。
 
 ```bash
-uv run python -m adzuki_gwas_analysis.assay_review \
+uv run python -m crop_gwas_evidence.assay_review \
   --design-dir deliveries/arms-design --results cases/example/assay-results.tsv \
   --metadata-path cases/example/assay-review.toml --output-dir deliveries/assay-review
 ```

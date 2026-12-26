@@ -10,8 +10,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from adzuki_gwas_analysis.loader import compute_sha256, count_data_rows
-from adzuki_gwas_analysis.manifest import SCHEMA_V1_DATASETS
+from crop_gwas_evidence.loader import compute_sha256, count_data_rows
+from crop_gwas_evidence.manifest import SCHEMA_V1_DATASETS
 
 HEADER = (
     "chr\trs\tpos\tn_miss\tallele1\tallele0\taf\tbeta\tse\t"
@@ -145,7 +145,7 @@ def write_six_dataset_files(
 
     ``rows_by_dataset_id`` must have exactly the 6 canonical dataset_ids as keys (see
     :data:`CANONICAL_REFERENCE_TRAIT_ORDER` /
-    :data:`adzuki_gwas_analysis.manifest.SCHEMA_V1_DATASETS`). Returns
+    :data:`crop_gwas_evidence.manifest.SCHEMA_V1_DATASETS`). Returns
     ``{dataset_id: path}``, one real file per dataset -- unlike ``write_dataset_file``
     above, none of these 6 are placeholders.
     """
@@ -260,16 +260,16 @@ def build_candidate_enabled_batch_fixture(
 ) -> Path:
     """Build a real, schema-v2 candidate-enabled ``batch`` output for report tests.
 
-    Runs the actual :func:`adzuki_gwas_analysis.analysis.batch.run_batch` against small
+    Runs the actual :func:`crop_gwas_evidence.analysis.batch.run_batch` against small
     synthetic fixtures rather than hand-authoring a ``batch_summary.tsv`` and per-dataset
     TSVs by hand -- this guarantees the fixture always matches the real schema/consistency
-    contract :mod:`adzuki_gwas_analysis.analysis.report_validation` checks, with no risk of
+    contract :mod:`crop_gwas_evidence.analysis.report_validation` checks, with no risk of
     drifting from it. ``miyagi_mottled_black_seedcoat`` deliberately has zero candidates
     (every p-value is large), so report tests exercise that state for real rather than by
     construction. Returns the published ``analysis_dir`` (a fresh subdirectory of
     ``tmp_path``).
     """
-    from adzuki_gwas_analysis.analysis.batch import run_batch
+    from crop_gwas_evidence.analysis.batch import run_batch
 
     data_dir = tmp_path / "fixture_data"
     data_dir.mkdir()

@@ -1,4 +1,4 @@
-"""Unit tests for adzuki_gwas_analysis.analysis.statistics.
+"""Unit tests for crop_gwas_evidence.analysis.statistics.
 
 Pure numeric tests -- no file I/O. Reference values for Benjamini-Hochberg are
 computed by hand from the standard step-up formula (not by calling SciPy a
@@ -14,7 +14,7 @@ import unittest
 
 import numpy as np
 
-from adzuki_gwas_analysis.analysis.statistics import (
+from crop_gwas_evidence.analysis.statistics import (
     compute_bh,
     compute_bonferroni,
     compute_lambda_gc,

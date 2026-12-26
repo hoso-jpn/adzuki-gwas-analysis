@@ -1,4 +1,4 @@
-"""Unit tests for adzuki_gwas_analysis.analysis.batch.run_batch (happy-path behavior).
+"""Unit tests for crop_gwas_evidence.analysis.batch.run_batch (happy-path behavior).
 
 Every test uses tiny synthetic fixtures for all 6 canonical datasets under a
 TemporaryDirectory -- none reads data/raw/ (the real, un-tracked Dryad files). Failure/
@@ -17,8 +17,8 @@ from unittest import mock
 
 import pandas as pd
 
-from adzuki_gwas_analysis.analysis import batch
-from adzuki_gwas_analysis.manifest import load_manifest
+from crop_gwas_evidence.analysis import batch
+from crop_gwas_evidence.manifest import load_manifest
 from tests.analysis_support import write_full_manifest, write_six_dataset_files
 
 _DATASET_IDS_IN_MANIFEST_ORDER: tuple[str, ...] = (
@@ -126,7 +126,7 @@ class ValidationAndLoadCountTests(BatchTestCase):
     def test_validation_runs_exactly_once_per_dataset(self) -> None:
         self._write_all_six_valid()
         with mock.patch(
-            "adzuki_gwas_analysis.analysis.batch.ensure_validated_entry",
+            "crop_gwas_evidence.analysis.batch.ensure_validated_entry",
             side_effect=batch.ensure_validated_entry,
         ) as mocked:
             batch.run_batch(
@@ -142,7 +142,7 @@ class ValidationAndLoadCountTests(BatchTestCase):
         # Manifest and never calls load_manifest itself.
         self._write_all_six_valid()
         with mock.patch(
-            "adzuki_gwas_analysis.analysis.batch.load_manifest",
+            "crop_gwas_evidence.analysis.batch.load_manifest",
             side_effect=batch.load_manifest,
         ) as mocked:
             batch.run_batch(
@@ -155,7 +155,7 @@ class ValidationAndLoadCountTests(BatchTestCase):
     def test_dataframe_load_runs_exactly_once_per_dataset(self) -> None:
         self._write_all_six_valid()
         with mock.patch(
-            "adzuki_gwas_analysis.analysis.batch.load_analysis_frame",
+            "crop_gwas_evidence.analysis.batch.load_analysis_frame",
             side_effect=batch.load_analysis_frame,
         ) as mocked:
             batch.run_batch(
@@ -194,7 +194,7 @@ class MemoryDisciplineTests(BatchTestCase):
             return df
 
         with mock.patch(
-            "adzuki_gwas_analysis.analysis.batch.load_analysis_frame",
+            "crop_gwas_evidence.analysis.batch.load_analysis_frame",
             side_effect=_tracking_loader,
         ):
             batch.run_batch(
@@ -243,7 +243,7 @@ class MemoryDisciplineTests(BatchTestCase):
             return df
 
         with mock.patch(
-            "adzuki_gwas_analysis.analysis.batch.load_analysis_frame",
+            "crop_gwas_evidence.analysis.batch.load_analysis_frame",
             side_effect=_tracking_loader,
         ):
             batch.run_batch(
@@ -312,9 +312,9 @@ class PlotTitleTests(BatchTestCase):
 
         with (
             mock.patch(
-                "adzuki_gwas_analysis.analysis.batch.plot_manhattan", side_effect=_spy_manhattan
+                "crop_gwas_evidence.analysis.batch.plot_manhattan", side_effect=_spy_manhattan
             ),
-            mock.patch("adzuki_gwas_analysis.analysis.batch.plot_qq", side_effect=_spy_qq),
+            mock.patch("crop_gwas_evidence.analysis.batch.plot_qq", side_effect=_spy_qq),
         ):
             batch.run_batch(
                 manifest_path=self.manifest_path,

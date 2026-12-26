@@ -2,8 +2,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from adzuki_gwas_analysis.loader import compute_sha256
-from adzuki_gwas_analysis.reference import ReferenceError, load_reference_bundle
+from crop_gwas_evidence.loader import compute_sha256
+from crop_gwas_evidence.reference import ReferenceError, load_reference_bundle
 from tests.reference_support import write_bundle
 
 

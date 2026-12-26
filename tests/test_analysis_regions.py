@@ -1,4 +1,4 @@
-"""Unit tests for adzuki_gwas_analysis.analysis.regions.
+"""Unit tests for crop_gwas_evidence.analysis.regions.
 
 Pure in-memory DataFrame tests -- no file I/O.
 """
@@ -9,8 +9,8 @@ import unittest
 
 import pandas as pd
 
-from adzuki_gwas_analysis.analysis.regions import select_top_variant, subset_region
-from adzuki_gwas_analysis.errors import EmptyRegionError
+from crop_gwas_evidence.analysis.regions import select_top_variant, subset_region
+from crop_gwas_evidence.errors import EmptyRegionError
 
 
 def _df(rows: list[dict[str, object]]) -> pd.DataFrame:

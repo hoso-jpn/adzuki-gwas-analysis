@@ -8,7 +8,7 @@ Issue #15。公開 Dryad summary の再解析とは別の入口で、利用許�
 
 ```bash
 uv sync --locked
-MPLBACKEND=Agg uv run python -m adzuki_gwas_analysis.individual_gwas \
+MPLBACKEND=Agg uv run python -m crop_gwas_evidence.individual_gwas \
   --genotypes cases/example/genotypes.tsv --phenotypes cases/example/phenotypes.tsv \
   --samples cases/example/samples.tsv --variants cases/example/variants.tsv \
   --config-path cases/example/run.toml --bundle-path cases/example/reference/reference_bundle.toml \

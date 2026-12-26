@@ -4,8 +4,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from adzuki_gwas_analysis.errors import BatchOutputDirectoryUnsafeError
-from adzuki_gwas_analysis.provenance import (
+from crop_gwas_evidence.errors import BatchOutputDirectoryUnsafeError
+from crop_gwas_evidence.provenance import (
     CONTRACT_FILE,
     PROVENANCE_FILE,
     finish_provenance,
@@ -89,7 +89,7 @@ class ProvenanceTests(unittest.TestCase):
 
 class AuditedAnalysisTests(unittest.TestCase):
     def test_batch_to_report_preserves_original_environment(self):
-        from adzuki_gwas_analysis.analysis.report import run_report
+        from crop_gwas_evidence.analysis.report import run_report
         from tests.analysis_support import build_candidate_enabled_batch_fixture
 
         with tempfile.TemporaryDirectory() as directory:
@@ -114,7 +114,7 @@ class AuditedAnalysisTests(unittest.TestCase):
             generation = validate_provenance(audited, required=True)
             self.assertEqual(len(generation["families"]), 6)
             with patch(
-                "adzuki_gwas_analysis.analysis.report._report_generation_environment",
+                "crop_gwas_evidence.analysis.report._report_generation_environment",
                 return_value={"python_version": "different-report-interpreter"},
             ):
                 run_report(analysis_dir=audited, output_dir=delivery, require_provenance=True)
@@ -131,7 +131,7 @@ class AuditedAnalysisTests(unittest.TestCase):
                 )
 
     def test_candidate_cli_records_provenance(self):
-        from adzuki_gwas_analysis.analysis.cli import main
+        from crop_gwas_evidence.analysis.cli import main
         from tests.analysis_support import write_manifest
 
         with tempfile.TemporaryDirectory() as directory:

@@ -1,4 +1,4 @@
-"""Unit tests for adzuki_gwas_analysis.analysis.chromosomes.
+"""Unit tests for crop_gwas_evidence.analysis.chromosomes.
 
 Pure in-memory DataFrame tests -- no file I/O -- covering chromosome
 ordering (including the ``Chr2``/``Chr10`` case a lexicographic sort gets
@@ -11,7 +11,7 @@ import unittest
 
 import pandas as pd
 
-from adzuki_gwas_analysis.analysis.chromosomes import (
+from crop_gwas_evidence.analysis.chromosomes import (
     compute_manhattan_coordinates,
     natural_chromosome_key,
     order_chromosomes,

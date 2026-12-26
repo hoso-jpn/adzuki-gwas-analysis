@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
-from adzuki_gwas_analysis.gwas_validation import (
+from crop_gwas_evidence.gwas_validation import (
     PROXIMAL_CAUSAL,
     SCENARIOS,
     _proximal_data,
@@ -15,10 +15,10 @@ from adzuki_gwas_analysis.gwas_validation import (
     simulate,
     wilson_interval,
 )
-from adzuki_gwas_analysis.kinship import kinship_for_chromosome
-from adzuki_gwas_analysis.loader import compute_sha256
-from adzuki_gwas_analysis.provenance import validate_provenance
-from adzuki_gwas_analysis.tables import read_tsv, write_tsv
+from crop_gwas_evidence.kinship import kinship_for_chromosome
+from crop_gwas_evidence.loader import compute_sha256
+from crop_gwas_evidence.provenance import validate_provenance
+from crop_gwas_evidence.tables import read_tsv, write_tsv
 
 
 class LocoTests(unittest.TestCase):

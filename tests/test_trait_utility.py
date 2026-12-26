@@ -6,14 +6,14 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from adzuki_gwas_analysis.assay_contract import IDENTITY_FIELDS
-from adzuki_gwas_analysis.provenance import (
+from crop_gwas_evidence.assay_contract import IDENTITY_FIELDS
+from crop_gwas_evidence.provenance import (
     finish_provenance,
     generation_environment,
     validate_provenance,
 )
-from adzuki_gwas_analysis.tables import read_tsv, write_tsv
-from adzuki_gwas_analysis.trait_utility import (
+from crop_gwas_evidence.tables import read_tsv, write_tsv
+from crop_gwas_evidence.trait_utility import (
     TEXT_FIELDS,
     _read_units,
     assess_evidence,
@@ -210,7 +210,7 @@ class TraitEvidenceTests(unittest.TestCase):
             _read_units(path, validation=True)
 
     def test_complete_evidence_import_binds_all_sources(self):
-        from adzuki_gwas_analysis.loader import compute_sha256
+        from crop_gwas_evidence.loader import compute_sha256
 
         source = self.root / "assay"
         source.mkdir()

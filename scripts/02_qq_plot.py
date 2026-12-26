@@ -1,19 +1,19 @@
 """Backward-compatible wrapper: QQ plot for Miyagi water permeability.
 
-Thin wrapper around :func:`adzuki_gwas_analysis.analysis.pipeline.run_qq`
+Thin wrapper around :func:`crop_gwas_evidence.analysis.pipeline.run_qq`
 (see Issue #3). Validates the dataset against the schema v1 manifest before
 plotting; produces no output if validation fails -- unlike the original
 version of this script, out-of-range p-values are never silently dropped.
 Equivalent to::
 
-    uv run adzuki-gwas-analyze qq --output-dir plots
+    uv run crop-gwas-analyze qq --output-dir plots
 """
 
 from __future__ import annotations
 
 from pathlib import Path
 
-from adzuki_gwas_analysis.analysis.pipeline import run_qq
+from crop_gwas_evidence.analysis.pipeline import run_qq
 
 DATASET_ID = "miyagi_water_permeability"
 MANIFEST_PATH = Path("manifest.toml")

@@ -8,9 +8,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from adzuki_gwas_analysis.arms import PRIMER_FIELDS, PrimerSettings, design_candidate
-from adzuki_gwas_analysis.assay_review import run_assay_review
-from adzuki_gwas_analysis.primer_specificity import (
+from crop_gwas_evidence.arms import PRIMER_FIELDS, PrimerSettings, design_candidate
+from crop_gwas_evidence.assay_review import run_assay_review
+from crop_gwas_evidence.primer_specificity import (
     PASS,
     assess_design,
     assess_thermodynamics,
@@ -19,13 +19,13 @@ from adzuki_gwas_analysis.primer_specificity import (
     load_settings,
     run_specificity,
 )
-from adzuki_gwas_analysis.provenance import (
+from crop_gwas_evidence.provenance import (
     finish_provenance,
     generation_environment,
     validate_provenance,
 )
-from adzuki_gwas_analysis.reference import load_reference_bundle, reverse_complement
-from adzuki_gwas_analysis.tables import read_tsv, write_tsv
+from crop_gwas_evidence.reference import load_reference_bundle, reverse_complement
+from crop_gwas_evidence.tables import read_tsv, write_tsv
 from tests.reference_support import write_bundle
 
 
@@ -237,7 +237,7 @@ class SpecificityTests(unittest.TestCase):
 
     def test_disabled_and_missing_thermodynamics_are_never_passes(self):
         with patch(
-            "adzuki_gwas_analysis.primer_specificity.importlib.import_module",
+            "crop_gwas_evidence.primer_specificity.importlib.import_module",
             side_effect=ImportError,
         ):
             self.assertEqual(
@@ -299,7 +299,7 @@ class SpecificityTests(unittest.TestCase):
         )
         output = self.root / "review"
         with patch(
-            "adzuki_gwas_analysis.primer_specificity.build_unresolved_index",
+            "crop_gwas_evidence.primer_specificity.build_unresolved_index",
             wraps=build_unresolved_index,
         ) as index_builder:
             run_specificity(

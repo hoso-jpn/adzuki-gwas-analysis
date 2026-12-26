@@ -21,7 +21,7 @@ LOCO v1は `n_pcs=0` を必要とする。集団構造を無視してよいと�
 ## 事前固定simulation
 
 ```bash
-MPLBACKEND=Agg uv run python -m adzuki_gwas_analysis.gwas_validation simulate \
+MPLBACKEND=Agg uv run python -m crop_gwas_evidence.gwas_validation simulate \
   --plan-path config/calibration.example.json --output-dir /case/calibration
 ```
 

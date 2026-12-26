@@ -2,9 +2,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from adzuki_gwas_analysis.context import main, run_context
-from adzuki_gwas_analysis.provenance import validate_provenance
-from adzuki_gwas_analysis.tables import read_tsv, write_tsv
+from crop_gwas_evidence.context import main, run_context
+from crop_gwas_evidence.provenance import validate_provenance
+from crop_gwas_evidence.tables import read_tsv, write_tsv
 from tests.reference_support import write_bundle
 
 

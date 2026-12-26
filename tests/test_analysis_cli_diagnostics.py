@@ -1,4 +1,4 @@
-"""Unit tests for the ``diagnostics`` subcommand of adzuki_gwas_analysis.analysis.cli.
+"""Unit tests for the ``diagnostics`` subcommand of crop_gwas_evidence.analysis.cli.
 
 A separate file from tests/test_analysis_cli.py (left unmodified by this
 Issue) so that pre-existing module's diff stays empty.
@@ -13,7 +13,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from adzuki_gwas_analysis.analysis.cli import main
+from crop_gwas_evidence.analysis.cli import main
 from tests.analysis_support import write_dataset_file, write_manifest
 
 _VALID_ROWS = [
@@ -173,7 +173,7 @@ class DiagnosticsCommandTests(DiagnosticsCliTestCase):
         # Unlike manhattan/qq/regions/all, diagnostics must not default to
         # ./plots -- omitting --output-dir must be an argument error (exit 2),
         # never a silent write into the tracked plots/ directory.
-        module = importlib.import_module("adzuki_gwas_analysis.analysis.cli")
+        module = importlib.import_module("crop_gwas_evidence.analysis.cli")
         parser = module._build_parser()
         buf = io.StringIO()
         with contextlib.redirect_stderr(buf), self.assertRaises(SystemExit) as ctx:
@@ -182,7 +182,7 @@ class DiagnosticsCommandTests(DiagnosticsCliTestCase):
         self.assertIn("--output-dir", buf.getvalue())
 
     def test_output_dir_provided_parses_successfully(self) -> None:
-        module = importlib.import_module("adzuki_gwas_analysis.analysis.cli")
+        module = importlib.import_module("crop_gwas_evidence.analysis.cli")
         parser = module._build_parser()
         args = parser.parse_args(["diagnostics", "--output-dir", "/tmp/some-diagnostics-dir"])
         self.assertEqual(args.output_dir, Path("/tmp/some-diagnostics-dir"))
@@ -211,7 +211,7 @@ class DiagnosticsCommandTests(DiagnosticsCliTestCase):
         # manhattan/qq/regions/all keep defaulting --output-dir to ./plots;
         # regional/top-variants keep requiring --output explicitly. Only
         # diagnostics's --output-dir contract changed in this fix.
-        module = importlib.import_module("adzuki_gwas_analysis.analysis.cli")
+        module = importlib.import_module("crop_gwas_evidence.analysis.cli")
         parser = module._build_parser()
 
         for command in ("manhattan", "qq", "regions", "all"):

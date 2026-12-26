@@ -40,7 +40,7 @@ effect_allele_frequency = "EAF" # optional
 ```
 
 ```bash
-uv run python -m adzuki_gwas_analysis.customer_summary \
+uv run python -m crop_gwas_evidence.customer_summary \
   --summary /case/summary.tsv --metadata-path /case/summary.toml \
   --bundle-path /case/reference/reference_bundle.toml \
   --clustering-distance 1000 --output-dir /case/summary-report

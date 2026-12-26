@@ -1,4 +1,4 @@
-# adzuki-gwas-analysis
+# crop-gwas-evidence
 
 [形質選抜の証拠](docs/trait_utility.md)をassayの遺伝型判定性能と別の軸で管理する。
 遺伝型判定の`population_validated`だけで、形質選抜の有効性を検証済みとしない。
@@ -30,10 +30,11 @@ summaryとcohort VCFの情報源を分けて出力する。
 `--record-provenance`／`--require-provenance`を使用する。
 Miyagi／Shumari／Longxiaodou 4の実FASTA・注釈の取得済み／検証済みを意味しない。
 
-アズキ（*Vigna angularis*）を対象とした、公開GWAS summary statistics（GWAS要約統計量）の
+二倍体作物の公開GWAS summary statistics（GWAS要約統計量）について、
 再現可能な検証・可視化・多重検定診断・関連シグナル整理・候補SNP優先順位付け・顧客向け
 サマリー/監査成果物生成を行うPython workflow。
 
+現在、公開データで検証済みの実例はアズキ（*Vigna angularis*）で、
 対象データはChien et al. 2025（*Science*）およびDryadで公開されているデータに基づく。
 
 既存のDryad解析経路は**GWASを再実行せず**、既に公開されているsummary statistics
@@ -42,11 +43,38 @@ causal variant（原因変異）の同定、育種マーカーの検証を主張
 
 ---
 
+## 対象作物とスコープ
+
+- 対象は、遺伝型をALTアレルのdosage 0/1/2で表せる**二倍体作物**である。
+  この前提はツール名ではなく、このREADMEと各入力契約で明示する。
+- 公開データで検証済みの実例は現在アズキ（*Vigna angularis*、Chien et al. 2025 / Dryad）のみ。
+  同梱のmanifest・設定例・参照ゲノム（Miyagi／Shumari／Longxiaodou 4）はアズキ固有のものである。
+  他作物への適用は、その作物の入力契約と参照資産を用意し検証してから行う。
+- 倍数体作物（dosage 0〜4以上を持つ作物など）は現時点では対象外。
+
+### コマンド名の変更（旧名は非推奨）
+
+リポジトリ名の変更（`adzuki-gwas-analysis` → `crop-gwas-evidence`）に合わせて、
+Pythonパッケージを`adzuki_gwas_analysis`から`crop_gwas_evidence`へ、
+コマンドを以下のとおり改名した。
+
+| 新コマンド | 旧コマンド（非推奨） |
+| --- | --- |
+| `crop-gwas-validate` | `adzuki-gwas-validate` |
+| `crop-gwas-analyze` | `adzuki-gwas-analyze` |
+
+既存スクリプトを壊さないため、旧コマンド名は同じ関数を呼ぶ別名として当面残す。
+新しく書くスクリプトでは新コマンド名を使うこと。旧コマンド名は将来のリリースで削除する。
+`python -m adzuki_gwas_analysis...`形式の旧モジュール名は残していないため、
+`python -m crop_gwas_evidence...`へ置き換えること。
+
+---
+
 ## このリポジトリでできること
 
 現在実装済みの主な機能は以下の通り。
 
-- manifestベースの入力契約とschema検証（`adzuki-gwas-validate`）
+- manifestベースの入力契約とschema検証（`crop-gwas-validate`）
 - Manhattan plot / QQ plot
 - 任意領域のregional plot、region設定に基づくtop variant抽出
 - Bonferroni補正（family-wise error rate, FWER）
@@ -97,7 +125,7 @@ Shumari
 
 **MiyagiとShumariは異なる参照ゲノム座標系である。** 両者の座標を直接比較・統合すること
 （liftoverなしでの座標変換や、同一chromosome番号・position値を同一locusとして扱うこと）は
-行わない。姉妹リポジトリ [adzuki-snp-pipeline](https://github.com/hoso-jpn/adzuki-snp-pipeline)
+行わない。姉妹リポジトリ [crop-variant-pipeline](https://github.com/hoso-jpn/crop-variant-pipeline)
 が用いるLongxiaodou 4を含めると、Miyagi / Shumari / Longxiaodou 4は互換性のない3つの座標系
 であり、このリポジトリの6 GWAS datasetはLongxiaodou 4を使用していない。
 
@@ -144,19 +172,19 @@ data/raw/mapped_to_Miyagi_water_permeability.maf_0.05.assoc.txt
 ```
 
 検証（validation）は全コマンドで必須であり、省略できない。schema v1検証
-（`validate_dataset()`、[Issue #1](https://github.com/hoso-jpn/adzuki-gwas-analysis/issues/1)/
-[PR #2](https://github.com/hoso-jpn/adzuki-gwas-analysis/pull/2)）に失敗した入力からは、
+（`validate_dataset()`、[Issue #1](https://github.com/hoso-jpn/crop-gwas-evidence/issues/1)/
+[PR #2](https://github.com/hoso-jpn/crop-gwas-evidence/pull/2)）に失敗した入力からは、
 plot・TSVのいずれも一切生成されない。範囲外・不正な行が黙って無視されることはない。
 
 ```bash
-uv run adzuki-gwas-validate --manifest manifest.toml --data-dir data/raw
+uv run crop-gwas-validate --manifest manifest.toml --data-dir data/raw
 ```
 
 ---
 
 ## CLI
 
-`adzuki-gwas-analyze`（unified CLI）は以下のsubcommandを提供する。いずれも実行前に
+`crop-gwas-analyze`（unified CLI）は以下のsubcommandを提供する。いずれも実行前に
 schema v1検証を行い、検証に失敗した場合は出力を一切生成しない。
 
 ### 個別コマンド：`manhattan` / `qq` / `regional` / `regions` / `top-variants` / `all`
@@ -168,16 +196,16 @@ tracked（Git管理下）の`plots/`/`results/`へ直接書き込まない
 
 ```bash
 INDIVIDUAL_OUTPUT_DIR="$(mktemp -d)"
-uv run adzuki-gwas-analyze manhattan --output-dir "$INDIVIDUAL_OUTPUT_DIR"
-uv run adzuki-gwas-analyze qq --output-dir "$INDIVIDUAL_OUTPUT_DIR"
-uv run adzuki-gwas-analyze regions --output-dir "$INDIVIDUAL_OUTPUT_DIR"
-uv run adzuki-gwas-analyze top-variants \
+uv run crop-gwas-analyze manhattan --output-dir "$INDIVIDUAL_OUTPUT_DIR"
+uv run crop-gwas-analyze qq --output-dir "$INDIVIDUAL_OUTPUT_DIR"
+uv run crop-gwas-analyze regions --output-dir "$INDIVIDUAL_OUTPUT_DIR"
+uv run crop-gwas-analyze top-variants \
   --output "$INDIVIDUAL_OUTPUT_DIR/top_variants_by_region.tsv"
 
 find "$INDIVIDUAL_OUTPUT_DIR" -maxdepth 1 -type f -print
 ```
 
-`adzuki-gwas-analyze all`は**単一output directoryへまとめて書き出すbundleコマンド**で、
+`crop-gwas-analyze all`は**単一output directoryへまとめて書き出すbundleコマンド**で、
 入力を1回検証したうえで以下を1回のpassで生成する。
 
 - `<dataset_id>_manhattan.png`
@@ -192,7 +220,7 @@ directoryを使うこと（同じdirectoryを再利用すると、`all`のbundle
 
 ```bash
 BUNDLE_OUTPUT_DIR="$(mktemp -d)"
-uv run adzuki-gwas-analyze all --output-dir "$BUNDLE_OUTPUT_DIR"
+uv run crop-gwas-analyze all --output-dir "$BUNDLE_OUTPUT_DIR"
 find "$BUNDLE_OUTPUT_DIR" -maxdepth 1 -type f -print
 ```
 
@@ -220,7 +248,7 @@ Bonferroni補正・Benjamini-Hochberg FDR補正・lambda_GCを1データセッ�
 
 ```bash
 DIAGNOSTICS_OUTPUT_DIR="$(mktemp -d)"
-uv run adzuki-gwas-analyze diagnostics --output-dir "$DIAGNOSTICS_OUTPUT_DIR"
+uv run crop-gwas-analyze diagnostics --output-dir "$DIAGNOSTICS_OUTPUT_DIR"
 find "$DIAGNOSTICS_OUTPUT_DIR" -maxdepth 1 -type f -print
 ```
 
@@ -238,7 +266,7 @@ Bonferroni/BH-FDR/lambda_GC診断で一括処理する。詳細は
 
 ```bash
 BATCH_OUTPUT_DIR="$(mktemp -d)"
-uv run adzuki-gwas-analyze batch --output-dir "$BATCH_OUTPUT_DIR"
+uv run crop-gwas-analyze batch --output-dir "$BATCH_OUTPUT_DIR"
 find "$BATCH_OUTPUT_DIR" -type f | sort
 ```
 
@@ -257,7 +285,7 @@ priorityを付与する。詳細は
 
 ```bash
 CANDIDATES_OUTPUT_DIR="$(mktemp -d)"
-uv run adzuki-gwas-analyze candidates \
+uv run crop-gwas-analyze candidates \
     --output-dir "$CANDIDATES_OUTPUT_DIR" \
     --clustering-distance 50000
 find "$CANDIDATES_OUTPUT_DIR" -maxdepth 1 -type f -print
@@ -271,7 +299,7 @@ find "$CANDIDATES_OUTPUT_DIR" -maxdepth 1 -type f -print
 `statistical_diagnostics.tsv`/`significant_variants.tsv`/`association_peaks.tsv`/
 `candidate_snps.tsv`/`candidate_ranking.tsv`の5ファイルを生成する。
 
-`adzuki-gwas-analyze batch --clustering-distance N`を指定すると、同じ3つのcandidate
+`crop-gwas-analyze batch --clustering-distance N`を指定すると、同じ3つのcandidate
 ファイルが6データセット各々のdirectoryへ追加生成される（合計43ファイル）。
 **`--clustering-distance`を指定しない場合、`batch`の既存25ファイル出力・
 `batch_summary.tsv`の`schema_version=1`は完全に不変**であり、候補抽出はopt-in。
@@ -282,7 +310,7 @@ candidate-enabledな`batch`出力を入力として、顧客向けレポート�
 生成する。詳細は[顧客向けレポートと監査パッケージ](#顧客向けレポートと監査パッケージ)を参照。
 
 ```bash
-uv run adzuki-gwas-analyze report \
+uv run crop-gwas-analyze report \
   --analysis-dir "$BATCH_OUTPUT_DIR" \
   --output-dir "$DELIVERY_DIR"
 ```
@@ -297,7 +325,7 @@ uv run adzuki-gwas-analyze report \
 
 ## 統計診断
 
-`adzuki-gwas-analyze diagnostics`（[Issue #7](https://github.com/hoso-jpn/adzuki-gwas-analysis/issues/7)）
+`crop-gwas-analyze diagnostics`（[Issue #7](https://github.com/hoso-jpn/crop-gwas-evidence/issues/7)）
 は、検証済みの`pval`列に対してBonferroni family-wise error rate（FWER）補正、
 Benjamini-Hochberg false discovery rate（FDR）補正、遺伝的インフレ係数（lambda_GC）を
 計算する。これは**既に公開済みのGWAS summary statisticsに
@@ -380,7 +408,7 @@ GEMMAのモデル文書に基づく明示的な解析上の仮定であり、論
 
 ## 6データセット一括解析
 
-`adzuki-gwas-analyze batch`（[Issue #9](https://github.com/hoso-jpn/adzuki-gwas-analysis/issues/9)）
+`crop-gwas-analyze batch`（[Issue #9](https://github.com/hoso-jpn/crop-gwas-evidence/issues/9)）
 は、`manifest.toml`に登録された**全データセット**を、その
 ファイル自身の宣言順のまま、1コマンドでManhattan + QQ + Bonferroni/BH-FDR/lambda_GC
 診断まで処理する。これは本リポジトリが公開GWAS datasetごとに生成する標準的・監査可能な
@@ -460,7 +488,7 @@ directoryに3ファイル追加され合計43ファイルとなる（`schema_ver
 
 ```bash
 SMOKE_OUTPUT_DIR="$(mktemp -d)"
-MPLBACKEND=Agg uv run adzuki-gwas-analyze batch --output-dir "$SMOKE_OUTPUT_DIR"
+MPLBACKEND=Agg uv run crop-gwas-analyze batch --output-dir "$SMOKE_OUTPUT_DIR"
 ```
 
 `--output-dir`を`plots/`や`results/`へ直接向けないこと。`batch`実行について記録される
@@ -471,8 +499,8 @@ wall-time/peak-RSSの数値は、それを計測したその1台のマシン上�
 
 ## 関連シグナルの整理と候補SNP優先順位付け
 
-[Issue #10](https://github.com/hoso-jpn/adzuki-gwas-analysis/issues/10)で追加された
-`adzuki-gwas-analyze candidates`は、1データセット自身のBonferroni∪BH有意variant
+[Issue #10](https://github.com/hoso-jpn/crop-gwas-evidence/issues/10)で追加された
+`crop-gwas-analyze candidates`は、1データセット自身のBonferroni∪BH有意variant
 （`diagnostics`/`batch`が`significant_variants.tsv`へ書き出すのと同じ集合）を物理距離で
 "signal"へクラスタリングし、育種担当者がどの候補を先に確認すべきかを決定論的・監査可能な
 順序で示す。これは**既に補正済みのsummary statisticsに対するpost-hocなconsumerであり、
@@ -480,7 +508,7 @@ wall-time/peak-RSSの数値は、それを計測したその1台のマシン上�
 
 ```bash
 CANDIDATES_OUTPUT_DIR="$(mktemp -d)"
-uv run adzuki-gwas-analyze candidates \
+uv run crop-gwas-analyze candidates \
     --output-dir "$CANDIDATES_OUTPUT_DIR" \
     --clustering-distance 50000
 find "$CANDIDATES_OUTPUT_DIR" -maxdepth 1 -type f -print
@@ -493,7 +521,7 @@ find "$CANDIDATES_OUTPUT_DIR" -maxdepth 1 -type f -print
 と整合しており、別の（パラメータが異なるかもしれない）`diagnostics`実行の古いファイルを
 読み返すことはない。
 
-`adzuki-gwas-analyze batch --clustering-distance N`は、同じ3つのcandidateファイルを
+`crop-gwas-analyze batch --clustering-distance N`は、同じ3つのcandidateファイルを
 6データセットそれぞれのdirectoryへ追加的に生成する（合計43ファイル）。**`batch`から
 `--clustering-distance`を省略した場合、既存の25ファイル出力・`schema_version=1`は
 完全に不変**——候補抽出はopt-inであり、他のsubcommandの既定動作を変更しない。
@@ -618,8 +646,8 @@ signalのlead variantは以下の順で決定される: (1) primaryの`pval`が�
 
 ## 顧客向けレポートと監査パッケージ
 
-[Issue #11](https://github.com/hoso-jpn/adzuki-gwas-analysis/issues/11)で追加された
-`adzuki-gwas-analyze report`は、**新しい解析ではなくconsumer（消費者）**である。既存の
+[Issue #11](https://github.com/hoso-jpn/crop-gwas-evidence/issues/11)で追加された
+`crop-gwas-analyze report`は、**新しい解析ではなくconsumer（消費者）**である。既存の
 candidate-enabledな`batch`出力を、非専門家向けの短いexecutive summary・詳細な
 technical report・machine-readableな監査証跡を含む自己完結的なdelivery packageへ
 変換する。`.assoc.txt`ファイルの再検証、Bonferroni/BH/lambda_GCの再計算、candidateの
@@ -628,10 +656,10 @@ technical report・machine-readableな監査証跡を含む自己完結的なdel
 
 ```bash
 BATCH_OUTPUT_DIR="$(mktemp -d)"
-uv run adzuki-gwas-analyze batch --output-dir "$BATCH_OUTPUT_DIR" --clustering-distance 50000
+uv run crop-gwas-analyze batch --output-dir "$BATCH_OUTPUT_DIR" --clustering-distance 50000
 
 DELIVERY_DIR="$(mktemp -d)"
-uv run adzuki-gwas-analyze report --analysis-dir "$BATCH_OUTPUT_DIR" --output-dir "$DELIVERY_DIR"
+uv run crop-gwas-analyze report --analysis-dir "$BATCH_OUTPUT_DIR" --output-dir "$DELIVERY_DIR"
 find "$DELIVERY_DIR" -maxdepth 2 -print | sort
 ```
 
@@ -723,11 +751,11 @@ cross-artifactの不整合、途中のI/Oエラー等）はstaging directoryを�
 
 ```bash
 SMOKE_ANALYSIS_DIR="$(mktemp -d)"
-MPLBACKEND=Agg uv run adzuki-gwas-analyze batch \
+MPLBACKEND=Agg uv run crop-gwas-analyze batch \
     --output-dir "$SMOKE_ANALYSIS_DIR" --clustering-distance 50000
 
 SMOKE_DELIVERY_DIR="$(mktemp -d)"
-uv run adzuki-gwas-analyze report \
+uv run crop-gwas-analyze report \
     --analysis-dir "$SMOKE_ANALYSIS_DIR" --output-dir "$SMOKE_DELIVERY_DIR"
 ```
 
@@ -819,11 +847,11 @@ scope外の、未解決の論点として引き続きトラッキングする。
 | `03_regional_plot.py` | 指定したchromosome区間のregional association plot | GWAS summary statistics、chromosome、start/end position | Regional plot PNG |
 | `04_extract_top_variants_by_region.py` | 設定済みの各可視化windowごとにtop variantを抽出 | GWAS summary statistics + `config/water_permeability_regions.toml` | `results/water_permeability/top_variants_by_region.tsv` |
 
-これらのscriptは`src/adzuki_gwas_analysis/analysis/`の薄いラッパーであり、unified CLI
+これらのscriptは`src/crop_gwas_evidence/analysis/`の薄いラッパーであり、unified CLI
 と同じ必須validationを実行し同じ出力を生成する。既存のcommand-line引数もそのまま。
 これらのscriptは`miyagi_water_permeability`専用であり、6データセット全体には対応して
 いない（6データセット対応は上記のunified CLIの`batch`/`candidates`/`report`を参照）。
-`adzuki-gwas-analyze all`/`regions`（scratch directory向けのbundle command。前述）
+`crop-gwas-analyze all`/`regions`（scratch directory向けのbundle command。前述）
 とは異なり、これらのwrapperがtracked済みの`plots`/`results/water_permeability/`
 artifactを既存の名前・配置のまま再生成するための正規の経路である。
 
@@ -883,9 +911,9 @@ python scripts/04_extract_top_variants_by_region.py
 
 ## 入力データ契約とmanifest
 
-[Issue #1](https://github.com/hoso-jpn/adzuki-gwas-analysis/issues/1) /
-[PR #2](https://github.com/hoso-jpn/adzuki-gwas-analysis/pull/2)で、machine-readableな
-manifest（`manifest.toml`）とschema validator（`src/adzuki_gwas_analysis/`）が
+[Issue #1](https://github.com/hoso-jpn/crop-gwas-evidence/issues/1) /
+[PR #2](https://github.com/hoso-jpn/crop-gwas-evidence/pull/2)で、machine-readableな
+manifest（`manifest.toml`）とschema validator（`src/crop_gwas_evidence/`）が
 追加された。上記Dryad datasetの6つのGWAS summary-statisticsファイル全て（3形質 × 2
 参照ゲノム：Miyagi、Shumari）をカバーする。完全な契約——6データセットの一覧、
 Miyagi/Shumari（およびLongxiaodou 4）が互換性のない座標系である理由、`pval`が本
@@ -894,7 +922,7 @@ Miyagi/Shumari（およびLongxiaodou 4）が互換性のない座標系であ�
 [`docs/gwas_input_contract.md`](docs/gwas_input_contract.md)を参照。生データはこの
 リポジトリへ一切commitされない。
 
-[Issue #3](https://github.com/hoso-jpn/adzuki-gwas-analysis/issues/3)は上記の
+[Issue #3](https://github.com/hoso-jpn/crop-gwas-evidence/issues/3)は上記の
 `miyagi_water_permeability`専用legacy scriptをこのvalidator/loaderへ移行した
 （他の5データセットへのlegacy script移行は行っていない。ただしunified CLIの
 `batch`/`candidates`/`report`は6データセット全てに対応済み——上記
@@ -902,20 +930,20 @@ Miyagi/Shumari（およびLongxiaodou 4）が互換性のない座標系であ�
 
 ```bash
 uv sync --locked
-uv run adzuki-gwas-validate --manifest manifest.toml --data-dir data/raw
+uv run crop-gwas-validate --manifest manifest.toml --data-dir data/raw
 ```
 
 ---
 
 ## 開発者向け：実データでのsmoke test
 
-`adzuki-gwas-analyze all`を実データの`data/raw/`ファイルに対してscratch directoryへ
+`crop-gwas-analyze all`を実データの`data/raw/`ファイルに対してscratch directoryへ
 出力してsmoke testし（`plots/`や`results/`へ直接出力しない）、tracked済みファイルと
 比較する:
 
 ```bash
 OUTPUT_DIR="$(mktemp -d)"
-uv run adzuki-gwas-analyze all --output-dir "$OUTPUT_DIR"
+uv run crop-gwas-analyze all --output-dir "$OUTPUT_DIR"
 find "$OUTPUT_DIR" -maxdepth 1 -type f -print
 cmp "$OUTPUT_DIR/top_variants_by_region.tsv" \
     results/water_permeability/top_variants_by_region.tsv
@@ -939,8 +967,8 @@ PNGの寸法・内容の一致のみを主張する。
 
 ## 関連リポジトリ
 
-- [adzuki-snp-pipeline](https://github.com/hoso-jpn/adzuki-snp-pipeline)
-- [genomic-prediction-resnet-hybrid](https://github.com/hoso-jpn/genomic-prediction-resnet-hybrid)
+- [crop-variant-pipeline](https://github.com/hoso-jpn/crop-variant-pipeline)
+- [crop-genomic-selection](https://github.com/hoso-jpn/crop-genomic-selection)
 
 ---
 

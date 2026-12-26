@@ -4,16 +4,16 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from adzuki_gwas_analysis.customer_summary import (
+from crop_gwas_evidence.customer_summary import (
     adjust_and_cluster,
     load_metadata,
     neg_log10_pvalue,
     normalize_row,
     run_customer_summary,
 )
-from adzuki_gwas_analysis.provenance import validate_provenance
-from adzuki_gwas_analysis.reference import load_reference_bundle
-from adzuki_gwas_analysis.tables import read_tsv
+from crop_gwas_evidence.provenance import validate_provenance
+from crop_gwas_evidence.reference import load_reference_bundle
+from crop_gwas_evidence.tables import read_tsv
 from tests.reference_support import write_bundle
 from tests.summary_support import SUMMARY_HEADER, write_summary_metadata
 

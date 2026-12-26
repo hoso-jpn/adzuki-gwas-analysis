@@ -1,7 +1,7 @@
 """Backward-compatible wrapper: top-variant-per-region TSV for Miyagi water permeability.
 
 Thin wrapper around
-:func:`adzuki_gwas_analysis.analysis.pipeline.run_top_variants` (see
+:func:`crop_gwas_evidence.analysis.pipeline.run_top_variants` (see
 Issue #3). Regions now come from
 ``config/water_permeability_regions.toml`` rather than being hardcoded here.
 Validates the dataset against the schema v1 manifest before extracting;
@@ -9,7 +9,7 @@ produces no output if validation fails -- unlike the original version of
 this script, which checked ``pval > 0`` but never ``pval <= 1``.
 Equivalent to::
 
-    uv run adzuki-gwas-analyze top-variants \\
+    uv run crop-gwas-analyze top-variants \\
         --output results/water_permeability/top_variants_by_region.tsv
 """
 
@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from adzuki_gwas_analysis.analysis.pipeline import run_top_variants
+from crop_gwas_evidence.analysis.pipeline import run_top_variants
 
 DATASET_ID = "miyagi_water_permeability"
 MANIFEST_PATH = Path("manifest.toml")

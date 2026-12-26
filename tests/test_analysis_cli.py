@@ -1,4 +1,4 @@
-"""Unit tests for adzuki_gwas_analysis.analysis.cli."""
+"""Unit tests for crop_gwas_evidence.analysis.cli."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from adzuki_gwas_analysis.analysis.cli import main
+from crop_gwas_evidence.analysis.cli import main
 from tests.analysis_support import write_dataset_file, write_manifest, write_region_config
 
 _VALID_ROWS = [

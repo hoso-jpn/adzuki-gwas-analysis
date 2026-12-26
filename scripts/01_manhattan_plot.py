@@ -1,17 +1,17 @@
 """Backward-compatible wrapper: genome-wide Manhattan plot for Miyagi water permeability.
 
-Thin wrapper around :func:`adzuki_gwas_analysis.analysis.pipeline.run_manhattan`
+Thin wrapper around :func:`crop_gwas_evidence.analysis.pipeline.run_manhattan`
 (see Issue #3). Validates the dataset against the schema v1 manifest before
 plotting; produces no output if validation fails. Equivalent to::
 
-    uv run adzuki-gwas-analyze manhattan --output-dir plots
+    uv run crop-gwas-analyze manhattan --output-dir plots
 """
 
 from __future__ import annotations
 
 from pathlib import Path
 
-from adzuki_gwas_analysis.analysis.pipeline import run_manhattan
+from crop_gwas_evidence.analysis.pipeline import run_manhattan
 
 DATASET_ID = "miyagi_water_permeability"
 MANIFEST_PATH = Path("manifest.toml")

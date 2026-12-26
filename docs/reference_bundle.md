@@ -31,7 +31,7 @@ sha256 = "REPLACE_WITH_ACTUAL_SHA256"
 GFFの埋込みFASTAは未対応。annotationのcontigと座標範囲も検証します。
 
 ```bash
-uv run python -m adzuki_gwas_analysis.reference \
+uv run python -m crop_gwas_evidence.reference \
   --bundle /case/reference/reference_bundle.toml \
   --dataset-id miyagi_water_permeability --reference Miyagi \
   --assembly-id VERIFIED_ACCESSION_AND_VERSION

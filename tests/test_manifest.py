@@ -1,4 +1,4 @@
-"""Unit tests for adzuki_gwas_analysis.manifest.
+"""Unit tests for crop_gwas_evidence.manifest.
 
 ``_VALID_MANIFEST_TOML`` is a fully synthetic, schema-v1-compliant 6-dataset
 manifest (fake but correctly-shaped SHA-256 digests -- ``"a" * 64`` etc --
@@ -13,8 +13,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from adzuki_gwas_analysis.errors import ManifestError
-from adzuki_gwas_analysis.manifest import load_manifest
+from crop_gwas_evidence.errors import ManifestError
+from crop_gwas_evidence.manifest import load_manifest
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 REAL_MANIFEST_PATH = REPO_ROOT / "manifest.toml"
@@ -54,7 +54,7 @@ primary = "pval"
 
 
 # One [[datasets]] block per canonical (reference, trait) pair, in the same
-# order as adzuki_gwas_analysis.manifest.SCHEMA_V1_DATASETS. member_sha256
+# order as crop_gwas_evidence.manifest.SCHEMA_V1_DATASETS. member_sha256
 # values are computed via _fake_sha256(), not hand-typed, so their length is
 # never in question.
 _DATASET_SPECS: tuple[tuple[str, str, str, str, int], ...] = (

@@ -1,4 +1,4 @@
-"""Unit tests for adzuki_gwas_analysis.analysis.pipeline.
+"""Unit tests for crop_gwas_evidence.analysis.pipeline.
 
 Every test uses tiny synthetic fixtures under a ``TemporaryDirectory`` --
 none reads ``data/raw/`` (the real, un-tracked Dryad files).
@@ -11,8 +11,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from adzuki_gwas_analysis.analysis import pipeline
-from adzuki_gwas_analysis.errors import (
+from crop_gwas_evidence.analysis import pipeline
+from crop_gwas_evidence.errors import (
     DatasetValidationFailedError,
     EmptyRegionError,
     UnknownDatasetIdError,
@@ -126,9 +126,7 @@ class EnsureValidatedTests(PipelineTestCase):
 class LoadValidatedFrameTests(PipelineTestCase):
     def test_loader_not_called_when_validation_fails(self) -> None:
         self._write_invalid_dataset()
-        with mock.patch(
-            "adzuki_gwas_analysis.analysis.pipeline.load_analysis_frame"
-        ) as mocked_load:
+        with mock.patch("crop_gwas_evidence.analysis.pipeline.load_analysis_frame") as mocked_load:
             with self.assertRaises(DatasetValidationFailedError):
                 pipeline.load_validated_frame(
                     manifest_path=self.manifest_path,

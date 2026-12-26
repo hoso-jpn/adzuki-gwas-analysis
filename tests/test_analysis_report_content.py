@@ -1,9 +1,9 @@
-"""Unit tests for adzuki_gwas_analysis.analysis.report_content.
+"""Unit tests for crop_gwas_evidence.analysis.report_content.
 
 Pure content-builder tests -- no file I/O beyond the read-only fixture setup shared with
 tests/test_analysis_report_validation.py. Uses a real, small candidate-enabled ``batch``
 output (built via :func:`tests.analysis_support.build_candidate_enabled_batch_fixture`) run
-through :func:`~adzuki_gwas_analysis.analysis.report_validation.validate_analysis_dir` so
+through :func:`~crop_gwas_evidence.analysis.report_validation.validate_analysis_dir` so
 every check exercises the real, already-validated data shape these builders actually
 receive in production.
 """
@@ -14,14 +14,14 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from adzuki_gwas_analysis.analysis.report_content import (
+from crop_gwas_evidence.analysis.report_content import (
     UNAVAILABLE_FROM_SOURCE_ARTIFACTS,
     build_analysis_report_markdown,
     build_executive_summary_markdown,
     build_run_manifest,
     build_software_versions,
 )
-from adzuki_gwas_analysis.analysis.report_validation import validate_analysis_dir
+from crop_gwas_evidence.analysis.report_validation import validate_analysis_dir
 from tests.analysis_support import build_candidate_enabled_batch_fixture
 
 #: Phrases that must never appear as an unqualified, affirmative claim -- every line

@@ -1,4 +1,4 @@
-"""Unit tests for candidate-extraction integration in adzuki_gwas_analysis.analysis.batch.
+"""Unit tests for candidate-extraction integration in crop_gwas_evidence.analysis.batch.
 
 A separate file from tests/test_analysis_batch.py / tests/test_analysis_batch_failures.py
 (left unmodified by this Issue, aside from the pre-existing subcommand-count pin in
@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from adzuki_gwas_analysis.analysis import batch
+from crop_gwas_evidence.analysis import batch
 from tests.analysis_support import write_full_manifest, write_six_dataset_files
 
 _DATASET_IDS_IN_MANIFEST_ORDER: tuple[str, ...] = (
