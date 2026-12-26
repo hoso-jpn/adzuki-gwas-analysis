@@ -310,6 +310,31 @@ class IndividualGWASTests(unittest.TestCase):
         self.assertIsNone(result["covariance_ratio"])
         self.assertEqual(len(result["loco_models"]), 2)
         self.assertEqual(result["commercial_validation"], "not_assessed")
+        # Recompute every LOCO statistic from a K built by hand from the other chromosome only.
+        data = load_individual_inputs(
+            **self.paths,
+            bundle=load_reference_bundle(self.bundle_path),
+            config=load_config(self.config_path, load_reference_bundle(self.bundle_path)),
+        )
+        chroms = np.array([row["chr"] for row in variants])
+        polymorphic = np.nanstd(data.dosage, axis=0) > 0
+        observed = data.dosage[:, polymorphic]
+        frequency = np.nanmean(observed, axis=0) / 2
+        imputed = np.where(np.isnan(observed), 2 * frequency, observed)
+        tested_chroms = chroms[polymorphic]
+        associations = list(read_tsv(output / "association_results.tsv"))
+        self.assertEqual(len(associations), imputed.shape[1])
+        for chromosome in ("chrA", "chrB"):
+            other = tested_chroms != chromosome
+            centered = imputed[:, other] - 2 * frequency[other]
+            k = centered @ centered.T / (2 * np.sum(frequency[other] * (1 - frequency[other])))
+            model = fit_null(data.phenotype, data.covariates, k)
+            for column in np.flatnonzero(~other):
+                beta, se, _ = test_marker(model, imputed[:, column])
+                row = associations[column]
+                self.assertEqual(row["chr"], chromosome)
+                self.assertAlmostEqual(float(row["effect"]), beta, places=9)
+                self.assertAlmostEqual(float(row["standard_error"]), se, places=9)
 
     def test_unsupported_design_and_ploidy_are_not_silently_treated_as_diploid(self):
         for overrides in ({"ploidy": 4}, {"observation_design": "repeated_plots"}):
