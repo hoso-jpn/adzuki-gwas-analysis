@@ -293,7 +293,7 @@ def simulate(plan_path: Path, output_dir: Path) -> None:
                     "analyst_review",
                 ],
                 "scope": "one prespecified marker per independent simulated replicate; "
-                "not genome-wide FWER or customer performance",
+                "not genome-wide FWER or performance on real cohorts",
                 "generation": "Gaussian random effects from background kinship, except "
                 "proximal_ld_* scenarios: target-chromosome LD neighbours carry the local "
                 "signal and other-chromosome marker effects carry the polygenic signal; "
@@ -355,7 +355,7 @@ def compare_results(left: Path, right: Path, plan_path: Path, output_dir: Path) 
             or any(not isinstance(v, str) or not v for v in contract.values())
         ):
             raise ValueError("comparison requires explicit engine, input and model contracts")
-        if contract["data_scope"] not in ("synthetic", "public", "customer"):
+        if contract["data_scope"] not in ("synthetic", "public", "private"):
             raise ValueError("invalid comparison data scope")
     for field in ("beta_atol", "se_atol", "logp_atol"):
         if (

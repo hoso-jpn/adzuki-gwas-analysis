@@ -21,17 +21,49 @@ TSV はUTF-8、IDは文字列。`001` と `1` は別ID、`NA` はsample IDとし
 | 入力 | 必須列・条件 |
 |---|---|
 | genotypes.tsv | `sample_id`、その後に各 `marker_id` の列。セルはリテラル `0`/`1`/`2`/`NA`（ALT dosage）。VCF直読、dosage確率、倍数性変更は未対応 |
-| phenotypes.tsv | `sample_id,trait,value,unit`。個体ごとに1観測、有限数、同一trait/unit。欠測や重複は拒否。二値形質は `trait_type = "binary"` の場合のみリテラル `0`/`1`（下記） |
+| phenotypes.tsv | `sample_id,trait,value,unit`。個体（系統）ごとに1値、有限数、同一trait/unit。欠測や重複は拒否。系統平均・BLUEは`n_observations`列が必須（下記）。二値形質は `trait_type = "binary"` の場合のみリテラル `0`/`1`（下記） |
 | samples.tsv | `sample_id,cohort_id` と指定した数値共変量。コホートは1つ。欠測を拒否 |
 | variants.tsv | `marker_id,chr,pos,ref,alt,assembly_id`。1-based SNP、明示REF/ALTをFASTAで確認。重複変異・マーカー・別assemblyは拒否 |
 | reference bundle | #12 の検証済みバンドル。dataset/reference/assembly/speciesが一致すること |
 
 共変量は解析担当者が試験設計から指定する。カテゴリ変数は基準水準を除くダミー列を
 事前に作る。切片は自動追加するため、全てのカテゴリ水準を追加して共線性を作らない。
-反復測定、多環境のランダム効果、順序形質、G×E、空間補正はこのモデルの対象外。二値形質は次節の実験的経路のみ。
+反復測定、多環境のランダム効果、順序形質、G×E、空間補正はこのモデルの対象外。二値形質は後述の「二値形質（実験的）」節の経路のみ。
 異なる試験を同一個体の独立観測として投入しない。試験計画からの自動モデル選択は行わない。
+反復・多環境の試験は、事前に計算した系統平均またはBLUEを1系統1値として入力する（次節）。
 
-TOML設定例（`synthetic` は合成データの例であり、実案件は確認済み情報を入力する）：
+## 系統平均・BLUEの入力（#42）
+
+`observation_design = "line_mean"` を指定すると、`value` を反復・環境をまとめた1系統1値として
+受け付ける。この場合、平均化の方法と由来を `[phenotype_summary]` 表で**すべて**宣言する。
+1つでも欠けた設定、未知の項目、`[phenotype_summary]` の無い `line_mean` は拒否する。
+
+```toml
+observation_design = "line_mean"
+
+[phenotype_summary]
+averaging_method = "blue"            # "arithmetic_mean" または "blue"
+summary_model = "value ~ line + environment + environment:block; line fixed"
+software = "stage-1 software and version"
+source_reference = "per-plot table identifier"
+source_sha256 = "<per-plot元データのSHA-256（小文字64桁）>"
+environments = ["2023-site-A", "2024-site-B"]
+```
+
+- phenotypes.tsv に `n_observations`（各系統の平均に使った観測数、正整数）列を必須とする。
+- 既定の `one_observation_per_sample` で `n_observations` 列に1以外の値がある場合は、
+  平均値を1観測と取り違えないよう拒否する。`[phenotype_summary]` も `line_mean` 以外では拒否する。
+- 系統平均・BLUEは量的形質のみ。`trait_type = "binary"` と `line_mean` の組み合わせは拒否する。
+- BLUPは受け付けない。BLUPは平均へ縮小済みで、GWASのLMMで再び縮小すると効果推定が偏るため。
+- 宣言内容、環境数、`n_observations` の最小・最大・合計、反復数が等しいかは
+  `model.json` の `phenotype_input` と `analysis_run.json` の `parameters.phenotype_input` に記録する。
+  `source_sha256` は宣言値の記録であり、元データ自体はこの入口に渡さないため照合しない。
+- 第1段階（平均・BLUE）の推定誤差はGWASへ伝播しない。反復数が系統間で異なっても
+  残差を重み付けしない。いずれも `model.json` の `warnings` に記録する。
+- 第1段階のモデル選択（環境・ブロックを固定/ランダムのどちらにするか等）は解析担当者が行い、
+  このリポジトリは選択の妥当性を検証しない。
+
+TOML設定例（`synthetic` は合成データの例であり、実データでは確認済み情報を入力する）：
 
 ```toml
 schema_version = 1
@@ -68,7 +100,7 @@ fdr_level = 0.05
 ```
 
 利用許可、転送、保管、削除、成果物帰属の確認記録を必須とする。文字列を入力したことは
-その内容をシステムが法的に確認したことを意味しない。実際の保管・削除は案件運用で行う。
+その内容をシステムが法的に確認したことを意味しない。実際の保管・削除は運用側で行う。
 設定には秘密情報そのものを記載しない。
 
 ## QC・モデル・検定
@@ -93,7 +125,7 @@ sample欠測率超過は実行を中止する。markerは観測コールからMA
 全markerのKには検定markerも入り、proximal contaminationにより検出力を落とす可能性がある。
 LOCOと事前固定の検証runnerは[検証経路](gwas_validation.md)を参照。
 外部エンジンとの実コホート照合と較正の保証は未完了。正規性、等分散、試験設計、
-境界解の妥当性は案件ごとに確認する。PC固有値が重複する場合は回転が一意でなく、
+境界解の妥当性は解析ごとに確認する。PC固有値が重複する場合は回転が一意でなく、
 異なる数値ライブラリ・ハードウェア間のbitwise一致を保証しない。
 
 ## 二値形質（実験的、#41）
@@ -108,7 +140,8 @@ trait_coding = "1 = mottled, 0 = red"   # 1が何を表すかを必ず書く
 ```
 
 - phenotypes.tsv の `value` はリテラル `0`/`1` のみ（`1.0`、`TRUE` 等は拒否）。
-  case（1）とcontrol（0）はそれぞれ10個体以上を要求する。1個体1観測のみ。
+  case（1）とcontrol（0）はそれぞれ10個体以上を要求する。1個体1観測のみで、
+  `observation_design = "line_mean"` と `[phenotype_summary]` は拒否する（系統平均の0/1は定義できない）。
 - エンジンは `numpy-scipy-pql-logistic-glmm-score-v1`。モデルは
   `logit P(y=1) = Cb + u`、`u ~ N(0, τK)`。Kと共変量・PCは量的形質と同じ方法で作る（global/LOCO）。
 - 帰無モデルをpenalized quasi-likelihood（PQL）で当てはめ、τをaverage-information REMLで
@@ -143,8 +176,8 @@ relationship matrixの構成は [VanRaden 2008](https://pubmed.ncbi.nlm.nih.gov/
 - `manhattan.png`, `qq.png`, `statistical_diagnostics.json`, `analysis_report.md`: 独立した1 familyのBonferroni/BHと物理距離候補。t検定に根拠のないchi-square dfを付けず、λGCは未評価。
 - `analysis_run.json`, `bundle_contract.json`: 入力hash・実装/環境・成果物hash。原データはコピーしない。
 
-実行失敗時は完成品を出さず、既存の非空納品先は上書きしない。顧客ID・kinship・測定値を含む
-出力は非公開の案件領域で扱い、公開Gitに追加しない。既存6 datasetへ混合しない。
+実行失敗時は完成品を出さず、既存の非空出力先は上書きしない。個体ID・kinship・測定値を含む
+出力は非公開の作業領域で扱い、公開Gitに追加しない。既存6 datasetへ混合しない。
 正のALT betaは形質値の増加であり、有利アレルや原因変異を意味しない。
 
 テストはK=Iでの独立OLS比較、直接行列計算のGLS比較、誤入力拒否、64個体の植込み効果、

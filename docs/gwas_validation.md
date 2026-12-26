@@ -1,6 +1,6 @@
 # 個体別GWASの検証経路（#31）
 
-商用提供の承認とは別に、事前指定のsimulationと外部結果の比較を再現可能に実行する。
+実運用での利用承認とは別に、事前指定のsimulationと外部結果の比較を再現可能に実行する。
 この変更で実コホート・実参照・外部エンジンを実行済みとはしない。合成試験だけでは
 `commercial_status=not_validated`を変更しない。
 
@@ -25,7 +25,7 @@ MPLBACKEND=Agg uv run python -m crop_gwas_evidence.gwas_validation simulate \
   --plan-path config/calibration.example.json --output-dir /case/calibration
 ```
 
-設定例の数値は商用基準ではない。用途に応じて評価前にseed、反復数、標本/マーカー数、
+設定例の数値は実運用の判定基準ではない。用途に応じて評価前にseed、反復数、標本/マーカー数、
 有意水準、帰無棄却率の95% Wilson上限と検出力下限の基準を固定する。
 帰無、集団構造、局所効果、欠測、低頻度、遺伝分散0の境界シナリオに加え、
 proximal contaminationを再現する`proximal_ld_null`/`proximal_ld_effect`を全件実施する。
@@ -51,7 +51,7 @@ CIの少数反復fixtureは処理/判定の回帰検査のみ。
 
 `gwas_validation compare --left normalized.tsv --right external-normalized.tsv
 --plan-path comparison.json --output-dir /case/comparison`を使用する。
-外部エンジン結果は既存`customer_summary`で明示的に正規化してから渡す。
+外部エンジン結果は既存`external_summary`で明示的に正規化してから渡す。
 必須列はchr/pos/ref/alt/effect_allele/other_allele/beta/se/neg_log10_pvalue。
 variant集合とeffect方向の不一致は拒否し、推測flipしない。
 
@@ -59,7 +59,7 @@ variant集合とeffect方向の不一致は拒否し、推測flipしない。
 beta_atol/se_atol/logp_atolとleft_contract/right_contractを要求する。
 各contractはdataset_id/assembly_id/input_genotypes_sha256/input_phenotypes_sha256/
 covariates_sha256/model/covariance_strategy/test/effect_encoding/engine/version/license/data_scope
-を非空文字列で宣言する。data_scopeはsynthetic/public/customer。
+を非空文字列で宣言する。data_scopeはsynthetic/public/private。
 エンジン名/version/license以外の条件が異なる場合は`not_comparable`となり、数値差だけを保存する。
 同一engine名同士（version違いを含む）や同一ファイルの比較で数値が許容差内に一致した場合は
 `not_independent`（再現性の確認であり独立照合ではない）、許容差を超えた場合は`failed`となる。
@@ -67,4 +67,4 @@ covariates_sha256/model/covariance_strategy/test/effect_encoding/engine/version/
 
 比較artifactの一致は外部エンジンの実行そのものの証明ではない。原runの入力hash・実行版・
 モデル・アレル契約・ログを別途保存し、担当者が確認する。独立エンジン照合、実コホート/参照、
-予定規模の資源測定、担当者reviewが揃うまでは#31の商用受入は未完了。
+予定規模の資源測定、担当者reviewが揃うまでは#31の実運用への受入は未完了。

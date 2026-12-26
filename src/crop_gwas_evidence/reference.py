@@ -211,7 +211,7 @@ def load_reference_bundle(path: Path) -> ReferenceBundle:
         ):
             raise ReferenceError("dataset_ids must be a nonempty list of unique identifiers")
         scope = required_text(table, "data_scope")
-        if scope not in ("public", "customer", "synthetic"):
+        if scope not in ("public", "private", "synthetic"):
             raise ReferenceError("unknown data_scope")
         assets: dict[str, Path] = {}
         checksums = {"bundle": compute_sha256(path)}

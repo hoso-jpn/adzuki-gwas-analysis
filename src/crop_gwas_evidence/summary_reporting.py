@@ -92,10 +92,10 @@ def write_summary_artifacts(
     contig_order: list[str],
     alpha: float,
     fdr_level: float,
-    analysis_origin: str = "customer_summary",
+    analysis_origin: str = "external_summary",
     origin_text: str | None = None,
 ) -> dict[str, Any]:
-    if analysis_origin not in ("customer_summary", "individual_gwas"):
+    if analysis_origin not in ("external_summary", "individual_gwas"):
         raise ValueError("unknown analysis origin")
     diagnostics = {
         "schema_version": 1,
