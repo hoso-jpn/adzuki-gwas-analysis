@@ -56,7 +56,9 @@ class MixedModelTests(unittest.TestCase):
             fit_null(np.arange(8, dtype=float), np.ones((8, 1)), -np.eye(8))
 
 
-class IndividualGWASTests(unittest.TestCase):
+class IndividualFixture(unittest.TestCase):
+    """Synthetic 64-sample cohort shared by the end-to-end tests."""
+
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
@@ -155,6 +157,8 @@ class IndividualGWASTests(unittest.TestCase):
             **self.paths, bundle=self.bundle, config=load_config(self.config_path, self.bundle)
         )
 
+
+class IndividualGWASTests(IndividualFixture):
     def test_identity_alignment_and_missing_dosage(self):
         data = self.load()
         self.assertEqual(data.sample_ids[:2], ["001", "NA"])
@@ -341,3 +345,108 @@ class IndividualGWASTests(unittest.TestCase):
             self.write_config(**overrides)
             with self.assertRaisesRegex(ValueError, "supported scope"):
                 self.load()
+
+
+class LineMeanPhenotypeTests(IndividualFixture):
+    """Issue #42: line means/BLUEs are accepted only with declared method and provenance."""
+
+    SUMMARY = dict(
+        averaging_method="blue",
+        summary_model="value ~ line + environment + environment:block; line fixed",
+        software="synthetic stage-1 fixture",
+        source_reference="synthetic per-plot table",
+        source_sha256="a" * 64,
+        environments=["env-1", "env-2"],
+    )
+
+    def write_line_mean(self, summary=None, **overrides):
+        self.write_config(observation_design="line_mean", **overrides)
+        if summary is not None:
+            table = "\n".join(f"{k} = {json.dumps(v)}" for k, v in summary.items())
+            with self.config_path.open("a") as handle:
+                handle.write("\n\n[phenotype_summary]\n" + table + "\n")
+
+    def write_counts(self, counts):
+        rows = list(read_tsv(self.paths["phenotypes"]))
+        for row, count in zip(rows, counts, strict=True):
+            row["n_observations"] = count
+        write_tsv(self.paths["phenotypes"], (*rows[0].keys(),), rows)
+
+    def test_line_mean_with_provenance_is_recorded_in_outputs(self):
+        self.write_line_mean(self.SUMMARY)
+        self.write_counts([4] * 60 + [3] * 4)
+        output = self.root / "line-mean"
+        run_individual_gwas(
+            **self.paths,
+            bundle_path=self.bundle_path,
+            config_path=self.config_path,
+            output_dir=output,
+        )
+        model = json.loads((output / "model.json").read_text())
+        recorded = model["phenotype_input"]
+        self.assertEqual(recorded["observation_design"], "line_mean")
+        for key, value in self.SUMMARY.items():
+            self.assertEqual(recorded[key], value)
+        self.assertEqual(recorded["n_environments"], 2)
+        self.assertEqual((recorded["n_observations_min"], recorded["n_observations_max"]), (3, 4))
+        self.assertEqual(recorded["n_observations_total"], 252)
+        self.assertFalse(recorded["equal_replication"])
+        self.assertTrue(any("line mean/BLUE" in w for w in model["warnings"]))
+        self.assertTrue(any("unequal n_observations" in w for w in model["warnings"]))
+        run = json.loads((output / "analysis_run.json").read_text())
+        self.assertEqual(run["parameters"]["phenotype_input"], recorded)
+        self.assertIsNotNone(validate_provenance(output, required=True))
+
+    def test_single_observation_design_is_recorded_explicitly(self):
+        self.assertEqual(
+            self.load().phenotype_input, {"observation_design": "one_observation_per_sample"}
+        )
+
+    def test_line_mean_without_provenance_is_rejected(self):
+        self.write_counts([2] * 64)
+        self.write_line_mean(None)
+        with self.assertRaisesRegex(ValueError, "provenance table"):
+            self.load()
+        for key in self.SUMMARY:
+            with self.subTest(missing=key):
+                self.write_line_mean({k: v for k, v in self.SUMMARY.items() if k != key})
+                with self.assertRaisesRegex(ValueError, "exactly"):
+                    self.load()
+        invalid = (
+            ({"averaging_method": "blup"}, "averaging_method"),
+            ({"summary_model": ""}, "summary_model"),
+            ({"source_reference": "two\nlines"}, "source_reference"),
+            ({"source_sha256": "A" * 64}, "source_sha256"),
+            ({"source_sha256": "abc"}, "source_sha256"),
+            ({"environments": []}, "environments"),
+            ({"environments": ["env-1", "env-1"]}, "environments"),
+        )
+        for change, message in invalid:
+            with self.subTest(change=change):
+                self.write_line_mean({**self.SUMMARY, **change})
+                with self.assertRaisesRegex(ValueError, message):
+                    self.load()
+
+    def test_line_mean_requires_positive_observation_counts(self):
+        self.write_line_mean(self.SUMMARY)
+        with self.assertRaisesRegex(ValueError, "n_observations column"):
+            self.load()
+        for bad in ("0", "-1", "1.5", "NA"):
+            with self.subTest(bad=bad):
+                self.write_counts([bad] + ["2"] * 63)
+                with self.assertRaisesRegex(ValueError, "positive integer"):
+                    self.load()
+
+    def test_aggregated_values_are_not_taken_as_single_observations(self):
+        self.write_counts([1] * 63 + [3])
+        with self.assertRaisesRegex(ValueError, "declare observation_design"):
+            self.load()
+        self.write_counts([1] * 64)
+        self.assertEqual(
+            self.load().phenotype_input["observation_design"], "one_observation_per_sample"
+        )
+        self.write_config()
+        with self.config_path.open("a") as handle:
+            handle.write('\n\n[phenotype_summary]\naveraging_method = "blue"\n')
+        with self.assertRaisesRegex(ValueError, "requires observation_design"):
+            self.load()
