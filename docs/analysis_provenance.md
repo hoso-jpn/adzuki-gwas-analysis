@@ -1,6 +1,6 @@
 # 解析生成時の来歴
 
-旧batch/candidatesの25/43/5ファイル契約は維持する。新規の納品向け解析では
+旧batch/candidatesの25/43/5ファイル契約は維持する。新規に成果物を残す解析では
 `--record-provenance`を付け、レポート生成には`--require-provenance`を付ける。
 
 ```bash
@@ -10,7 +10,7 @@ uv run crop-gwas-analyze report --analysis-dir /case/analysis \
   --require-provenance --output-dir /case/delivery
 ```
 
-1000 bpはコマンド例であり推奨窓幅ではない。窓は案件ごとに明示して選ぶ。
+1000 bpはコマンド例であり推奨窓幅ではない。窓は解析ごとに明示して選ぶ。
 `candidates`にも同じ記録オプションがある。全成果物をstaging内で作り、入力が開始時から
 変更されていないことを検査してから公開する。候補出力もこの経路では一括公開になる。
 
@@ -21,7 +21,7 @@ uv run crop-gwas-analyze report --analysis-dir /case/analysis \
   環境変数、入力の絶対pathは採取しない。wheel配布等でcommit/lockがない場合はnull。
   未コミット変更も反映するソース内容hashがコード同一性の基準になる。
 - reportは来歴と成果物を照合し、コピー後も再検証する。解析環境とレポート環境を
-  `software_versions.json` v2の別項目として記録し、来歴2ファイルも納品へ引き継ぐ。
+  `software_versions.json` v2の別項目として記録し、来歴2ファイルもreport出力へ引き継ぐ。
 
 旧成果物は記録なしとして読み込み、解析環境を`unavailable_from_source_artifacts`とする。
 来歴ファイルが片方しかない場合、hash違い、余分/欠落成果物は拒否する。

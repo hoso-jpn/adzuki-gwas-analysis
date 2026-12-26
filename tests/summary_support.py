@@ -1,4 +1,4 @@
-"""Synthetic customer summary metadata with noncanonical source column names."""
+"""Synthetic external summary metadata with noncanonical source column names."""
 
 from pathlib import Path
 

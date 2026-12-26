@@ -1,4 +1,4 @@
-"""Orchestration for the customer-facing report/audit delivery package (Issue #11).
+"""Orchestration for the human-readable report/audit delivery package (Issue #11).
 
 This module is a **consumer**, not a producer: it never re-validates the original
 ``.assoc.txt`` files, never recomputes Bonferroni/BH/lambda_GC, and never re-clusters
@@ -118,7 +118,7 @@ def _copy_artifact(src: Path, dst: Path, *, relative_path: str, role: str) -> di
 
     ``shutil.copyfile`` (content only, no metadata) rather than ``copy2`` -- this
     repository's confidentiality design never carries source-filesystem metadata
-    (timestamps included) into a customer-facing package.
+    (timestamps included) into a human-readable package.
     """
     dst.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(src, dst)

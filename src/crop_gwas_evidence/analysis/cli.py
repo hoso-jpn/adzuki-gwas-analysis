@@ -317,7 +317,7 @@ def _build_parser() -> argparse.ArgumentParser:
     report = subparsers.add_parser(
         "report",
         help=(
-            "Generate a customer-facing report and audit package from an existing "
+            "Generate a human-readable report and audit package from an existing "
             "candidate-enabled batch output (does not re-run any analysis)"
         ),
     )

@@ -58,7 +58,7 @@ def load_assay_metadata(path: Path) -> dict[str, Any]:
     for key in TEXT_METADATA:
         required_text(meta, key)
     if (
-        meta["data_scope"] not in ("synthetic", "customer", "public")
+        meta["data_scope"] not in ("synthetic", "private", "public")
         or meta["requested_state"] not in STATES
     ):
         raise ValueError("unknown assay scope or requested state")

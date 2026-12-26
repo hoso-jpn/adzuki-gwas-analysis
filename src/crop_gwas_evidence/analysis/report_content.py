@@ -1,4 +1,4 @@
-"""Pure, deterministic content builders for the customer report delivery package.
+"""Pure, deterministic content builders for the report delivery package.
 
 Every function here takes an already-validated
 :class:`~crop_gwas_evidence.analysis.report_validation.ValidatedAnalysisDir` (or plain
@@ -377,7 +377,7 @@ def build_analysis_report_markdown(validated: ValidatedAnalysisDir) -> str:
         "",
         "Follow-up work tracked separately, **not** implemented by this report: "
         "reference-genome coordinate contract, flanking-sequence extraction, ARMS "
-        "marker candidate design, and GWAS execution on customer-provided "
+        "marker candidate design, and GWAS execution on externally provided "
         "individual-level data.",
     ]
     return "\n".join(lines) + "\n"
