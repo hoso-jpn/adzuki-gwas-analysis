@@ -150,6 +150,17 @@ class SpecificityTests(unittest.TestCase):
                 self.assertEqual(states[0]["specificity"], "failed")
                 self.assertGreater(states[0]["n_off_target_products"], 0)
 
+    def test_off_target_product_longer_than_design_range_is_found(self):
+        filler = "".join(random.Random(7).choice("ACGT") for _ in range(680))
+        long_copy = self.sequence[181:201] + filler + self.sequence[250:270]
+        self.assertGreater(len(long_copy), self.settings["max_product_bp"])
+        path = write_bundle(
+            self.root / "long-off-target", sequence=self.sequence + "G" * 20 + long_copy
+        )
+        _, _, states = assess_design(self.design, load_reference_bundle(path), self.settings)
+        self.assertEqual(states[0]["specificity"], "failed")
+        self.assertGreater(states[0]["n_off_target_products"], 0)
+
     def test_ambiguous_reference_is_not_a_pass(self):
         path = write_bundle(self.root / "ambiguous", sequence=self.sequence + "N")
         _, _, states = assess_design(self.design, load_reference_bundle(path), self.settings)
