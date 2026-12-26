@@ -116,3 +116,20 @@ uv run crop-gwas-analyze report \
 `batch`の場合と同様、上記の`50000`はこのsmoke test自身の例示parameterであり、
 推奨defaultではない——本リポジトリにdefaultは存在しない。いずれの`--output-dir`も
 `plots/`や`results/`へ直接向けないこと。
+
+## 実装上の不変条件（開発者向け）
+
+- `analysis/report_validation.py`が唯一のゲートである。全artifactを読み取り専用で
+  cross-checkし終えるまで、`analysis/report_content.py`（ファイルI/Oを持たないpure関数）を
+  呼ばない。
+- `batch_summary.tsv`が`schema_version=1`の入力は`ReportRequiresCandidateEnabledBatchError`で
+  明示的に拒否する。暗黙のclustering distanceを補わない。
+- delivery packageへのコピーは明示allowlist上のderived artifactsのみ。raw `.assoc.txt`の
+  コピーやディレクトリ丸ごとのコピーをしない。
+- 生成物に生成時刻を含めない（同じ入力から常に同一内容を再現する）。hostname
+  （`platform.node()`）、`os.environ`のdump、絶対パスも含めない。
+- `--record-provenance`付きで生成したbundleは`provenance.py`で検証し、元の解析環境を引き継ぐ。
+  来歴の無い旧bundleでは`analysis_generation_environment`を
+  `"unavailable_from_source_artifacts"`とし、report生成環境を解析環境として記録しない。
+  納品用には`report --require-provenance`を使う（[解析生成時の来歴](analysis_provenance.md)）。
+- output-dirの安全性チェックは`analysis/output_safety.py`を`batch`と共有する。

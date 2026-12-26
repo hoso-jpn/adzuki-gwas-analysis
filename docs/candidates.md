@@ -142,3 +142,12 @@ signalのlead variantは以下の順で決定される: (1) primaryの`pval`が�
 **このセクションではいずれも実装していない。** この節の出力の上に構築される
 顧客向けレポート生成は実装済みであり、
 [顧客向けレポートと監査パッケージ](report.md)を参照。
+
+## 実装上の不変条件（開発者向け）
+
+- `analysis/candidates.py`は、`significant_variants.tsv`と同じ「既にload済みの有意variant集合」を
+  インメモリで受け取るpure関数のみで構成する。raw `.assoc.txt`の再読込・再検証は行わない
+  （validationとloadは呼び出し側の`candidates`/`batch`が1回だけ行う）。
+- `clustering_distance`は関数・CLIのどちらにもdefault値を持たせない。`batch`で未指定の場合は
+  候補抽出自体をskipし、既存の25ファイル出力と`batch_summary.tsv`の`schema_version=1`を変えない。
+- 6データセット・Miyagi/Shumariを跨いだ候補の統合や共通rankingを追加しない。
