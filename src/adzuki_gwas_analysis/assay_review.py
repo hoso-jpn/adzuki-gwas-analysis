@@ -23,6 +23,7 @@ from adzuki_gwas_analysis.provenance import (
     write_json,
 )
 from adzuki_gwas_analysis.tables import read_tsv, write_tsv
+from adzuki_gwas_analysis.trait_utility import ASSAY_MAPPING
 
 HISTORY_FIELDS = (
     "candidate_id",
@@ -216,7 +217,7 @@ def run_assay_review(
             [
                 {
                     "design_id": row["design_id"],
-                    "genotyping_validation": row["state"],
+                    "genotyping_validation": ASSAY_MAPPING[row["state"]],
                     "trait_utility": "not_assessed",
                     "reason": "assay_accuracy_is_not_trait_utility",
                 }
