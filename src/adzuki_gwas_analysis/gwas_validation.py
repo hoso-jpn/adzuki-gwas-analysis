@@ -324,9 +324,10 @@ def compare_results(left: Path, right: Path, plan_path: Path, output_dir: Path) 
                 and delta["neg_log10_pvalue"] <= plan["logp_atol"],
             }
         )
-    independent = plan["left_contract"]["engine"].strip().casefold() != (
-        plan["right_contract"]["engine"].strip().casefold()
-    )
+    # Byte-identical artifacts cannot come from two independent executions.
+    independent = plan["left_sha256"] != plan["right_sha256"] and plan["left_contract"][
+        "engine"
+    ].strip().casefold() != (plan["right_contract"]["engine"].strip().casefold())
     status = (
         "not_comparable"
         if differences
