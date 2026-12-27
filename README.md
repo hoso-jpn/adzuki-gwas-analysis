@@ -33,7 +33,7 @@
 
 ## クイックスタート
 
-Python 3.11とuvを使う（`requires-python = ">=3.11,<3.12"`）。
+Python 3.12とuvを使う（`requires-python = ">=3.12,<3.13"`）。
 
 ```bash
 # 1. 依存関係（uv.lockで固定）

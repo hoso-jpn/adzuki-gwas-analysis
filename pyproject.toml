@@ -3,7 +3,7 @@ name = "crop-gwas-evidence"
 version = "0.1.0"
 description = "Evidence pipeline for public GWAS summary statistics of diploid crops (adzuki bean as the validated example)"
 readme = "README.md"
-requires-python = ">=3.11,<3.12"
+requires-python = ">=3.12,<3.13"
 license = { text = "MIT" }
 dependencies = [
     "matplotlib>=3.11.1",
@@ -40,13 +40,13 @@ packages = ["src/crop_gwas_evidence"]
 [tool.ruff]
 line-length = 100
 src = ["src", "tests"]
-target-version = "py311"
+target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
 
 [tool.mypy]
-python_version = "3.11"
+python_version = "3.12"
 strict = true
 packages = ["crop_gwas_evidence"]
 mypy_path = "src"
