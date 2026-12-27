@@ -10,7 +10,7 @@ docs/scope_and_data.md（対象データ・適用範囲）、docs/gwas_input_con
 
 ## 環境（uv のみ）
 
-- Python 3.11 固定。`requires-python = ">=3.11,<3.12"` なので3.12以降は依存解決自体が失敗する。
+- Python 3.12 固定（姉妹リポジトリとそろえる）。`requires-python = ">=3.12,<3.13"` なので3.11以前・3.13以降は依存解決自体が失敗する。
 - 依存は uv.lock が正。環境構築は `uv sync --locked` のみ。
 - `pip install` / `python -m venv` / `pytest` は使わない。テストは標準 unittest。
 - 依存を変えるときは pyproject.toml と `uv lock` をセットで更新し、lockfile差分も必ずcommitする。
