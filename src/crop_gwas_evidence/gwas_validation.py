@@ -1,4 +1,4 @@
-"""Predeclared simulation and independent-result comparisons; never commercial certification."""
+"""Predeclared simulation and independent-result comparisons; never a release certification."""
 
 from __future__ import annotations
 
@@ -442,8 +442,8 @@ def compare_results(left: Path, right: Path, plan_path: Path, output_dir: Path) 
                 "contract_differences": differences,
                 "n_variants": len(rows),
                 "commercial_status": "not_validated",
-                "note": "Artifact comparison is not proof of external execution or commercial "
-                "release; preserve original run provenance and obtain analyst review.",
+                "note": "Artifact comparison is not proof of external execution or release "
+                "approval; preserve original run provenance and obtain analyst review.",
             },
         )
         finish_provenance(

@@ -112,7 +112,7 @@ class SummaryCoreTests(SummaryFixture, unittest.TestCase):
             load_metadata(self.metadata, self.bundle)
 
 
-class CustomerSummaryIntegrationTests(SummaryFixture, unittest.TestCase):
+class ExternalSummaryIntegrationTests(SummaryFixture, unittest.TestCase):
     def test_custom_columns_to_report_and_context_ready_candidates(self):
         summary = self.root / "summary.tsv"
         summary.write_text(
