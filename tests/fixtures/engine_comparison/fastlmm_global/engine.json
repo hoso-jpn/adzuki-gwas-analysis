@@ -1,0 +1,11 @@
+{
+  "covariance_strategy": "null_fixed",
+  "engine": "FaST-LMM",
+  "kinship_mode": "global",
+  "license": "Apache-2.0",
+  "request_sha256": "98b2f7ad8357a0a91e335d01e44ca6b06b4348f8e5a04bee9d96075b7433c81f",
+  "results_sha256": "2a6ab2e486a94ac2758dceb81d21a29c347c6ea687b33c58b2c65b1e215b0ee0",
+  "schema_version": 1,
+  "test": "two-sided t",
+  "version": "1.1.1"
+}

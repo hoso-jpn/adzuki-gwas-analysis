@@ -45,6 +45,10 @@ git diff --check
   複数DataFrameを同時に保持しない（loader自体は複数回呼べるため、保証ではなく方針）。
 - `scripts/01`-`04`: `analysis/` の薄いbackward-compatibleラッパー。tracked な
   `plots/`/`results/water_permeability/` の既存ファイル名・配置を再現する経路。
+- `scripts/external_engines/`: 個体別GWASを照合する外部ツール（FaST-LMM、GEMMA）の実行スクリプト。
+  `crop_gwas_evidence`をimportしない。import、自作kinshipの受け渡し、依存への追加をすると照合が
+  独立でなくなる。`config/engine_comparison_criteria.json`は実データの結果に合わせて変えない。
+  詳細は docs/engine_comparison.md。
 - `crop-gwas-analyze` の `all`/`regions` は単一 `--output-dir` へまとめて書き出す bundle
   コマンドで、tracked成果物の再現コマンドではない（docs/usage.md）。実データで動作確認する
   ときは常に一時 output directory（`mktemp -d` 等）へ出力し、`plots/`/`results/` を直接指定しない。

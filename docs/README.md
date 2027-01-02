@@ -30,6 +30,8 @@ call rate・一致率、担当者レビュー、設計版と再設計履歴を�
 
 利用許可のある個体データは[量的形質GWAS v1](individual_gwas.md)で解析できる。
 個体別実行と、以下の計算済みsummaryの再解析を別の入口として区別する。
+その計算は、事前に固定した基準で[外部エンジンと突き合わせ](engine_comparison.md)られる。
+合成データでのみ実施済みで、実コホートでは未実施。
 
 外部で計算済みのGWAS結果は[外部summary statistics入力 v1](external_summary.md)で扱う。
 列名・アレル方向・単位・検定familyを明示し、既存Dryad契約とは別の入口を使う。

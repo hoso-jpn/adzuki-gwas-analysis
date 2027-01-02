@@ -1,0 +1,11 @@
+{
+  "covariance_strategy": "per_marker",
+  "engine": "GEMMA",
+  "kinship_mode": "loco",
+  "license": "GPL-3.0-or-later",
+  "request_sha256": "eb9c6d1238c16adb95dc0bac293890d783d6a13f2737090bd6a0304b9fdb15ab",
+  "results_sha256": "ecbf7eb2383ed0e933160e4fc11cec99e4b223a1ac5c3b5a010e3b8aa870d089",
+  "schema_version": 1,
+  "test": "Wald (REML)",
+  "version": "0.98.5"
+}

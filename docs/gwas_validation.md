@@ -1,7 +1,8 @@
 # 個体別GWASの検証経路（#31）
 
 実運用での利用承認とは別に、事前指定のsimulationと外部結果の比較を再現可能に実行する。
-この変更で実コホート・実参照・外部エンジンを実行済みとはしない。合成試験だけでは
+実コホート・実参照での照合は未実施。外部エンジン（FaST-LMM、GEMMA）とは合成データでのみ
+照合した（[外部エンジンとの突き合わせ](engine_comparison.md)）。合成試験だけでは
 `commercial_status=not_validated`を変更しない。
 
 ## LOCO
@@ -48,6 +49,10 @@ LD内の隣接マーカーに置き、polygenic効果は他染色体のマーカ
 CIの少数反復fixtureは処理/判定の回帰検査のみ。
 
 ## 外部結果比較
+
+個体別GWASのrunを外部エンジンと比べるときは、入力の書き出し、許容差の事前固定、判定までを通す
+[`engine_comparison`](engine_comparison.md)を使う。以下の`compare`は、その中でも使う
+正規化済み結果どうしの比較である。
 
 `gwas_validation compare --left normalized.tsv --right external-normalized.tsv
 --plan-path comparison.json --output-dir /case/comparison`を使用する。

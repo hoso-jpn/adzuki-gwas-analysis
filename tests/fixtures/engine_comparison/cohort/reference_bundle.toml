@@ -1,0 +1,18 @@
+schema_version = 1
+reference = "Synthetic"
+assembly_id = "synthetic-v1"
+species = "synthetic plant"
+source = "synthetic fixture"
+license = "CC0"
+data_scope = "synthetic"
+dataset_ids = ["synthetic_trait"]
+
+[fasta]
+path = "reference.fasta"
+assembly_id = "synthetic-v1"
+sha256 = "4eda724cd9090f7c86971a06ab8848e1e012a75dcc5c26ba47d8abad4f11a498"
+
+[fai]
+path = "reference.fasta.fai"
+assembly_id = "synthetic-v1"
+sha256 = "a455e0a94b6c1719a592b163ad5ce057bdbd488575a409dae677998aae2ea13a"

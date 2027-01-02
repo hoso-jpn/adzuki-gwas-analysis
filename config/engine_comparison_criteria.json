@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "basis": "Fixed on 2027-01-02 from 18 synthetic cohorts (60-480 samples, 1600-2400 markers; global and LOCO kinship; null, polygenic, weak and major effects; boundary solutions) before any external engine was run on real data. Not derived from, and not to be adjusted to, a real cohort.",
+  "null_fixed": {
+    "max_beta_difference_in_phenotype_sd": 0.0001,
+    "max_se_difference_in_phenotype_sd": 0.0001,
+    "max_neg_log10_pvalue_difference": 0.001
+  },
+  "per_marker": {
+    "min_neg_log10_pvalue_correlation": 0.99,
+    "strong_signal_neg_log10_pvalue": 3.0,
+    "max_sign_disagreements_among_strong_signals": 0,
+    "max_relative_neg_log10_pvalue_excess_among_strong_signals": 0.02,
+    "top_n": 20,
+    "min_top_n_overlap_fraction": 0.8,
+    "max_bonferroni_significant_only_in_own": 0,
+    "max_unestimated_marker_fraction": 0.01
+  }
+}
