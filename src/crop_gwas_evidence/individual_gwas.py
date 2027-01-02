@@ -358,7 +358,7 @@ def run_individual_gwas(
                     "global K can cause proximal contamination"
                     if config["kinship_mode"] == "global"
                     else "LOCO excludes the test chromosome; real-cohort calibration pending",
-                    "no real-cohort or Seedcore-01 validation performed",
+                    "no real-cohort or target-host validation performed",
                     *phenotype_warnings,
                 ],
                 "configuration": config,
