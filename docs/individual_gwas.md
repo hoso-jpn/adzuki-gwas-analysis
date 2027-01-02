@@ -173,7 +173,8 @@ relationship matrixの構成は [VanRaden 2008](https://pubmed.ncbi.nlm.nih.gov/
 - `normalized_summary.tsv`, `candidate_snps.tsv`: #20と同じ列契約。候補は#13のcontextへ接続可能。
 - `sample_qc.tsv`, `marker_qc.tsv`, `excluded_rows.tsv`: 分母と除外理由。nは補完後の解析個体数、観測コール数はmarker QCに別記。
 - `kinship.npy`, `sample_order.tsv`, `pc_scores.tsv`, `model.json`: 個体順、行列、PC、変換、エンジン条件。
-- `manhattan.png`, `qq.png`, `statistical_diagnostics.json`, `analysis_report.md`: 独立した1 familyのBonferroni/BHと物理距離候補。t検定に根拠のないchi-square dfを付けず、λGCは未評価。
+- `manhattan.png`, `qq.png`, `statistical_diagnostics.json`, `analysis_report.md`: 独立した1 familyのBonferroni/BHと物理距離候補。λGCは診断値として出し、p値の補正には使わない。
+  量的形質では、t検定の両側p値を自由度1のχ²値に換算して求める（中央値の比。`basis` に記録する）。検定統計量そのものがχ²に従うという意味ではない。
 - `analysis_run.json`, `bundle_contract.json`: 入力hash・実装/環境・成果物hash。原データはコピーしない。
 
 実行失敗時は完成品を出さず、既存の非空出力先は上書きしない。個体ID・kinship・測定値を含む

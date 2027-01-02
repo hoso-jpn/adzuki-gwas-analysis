@@ -220,6 +220,24 @@ class IndividualGWASTests(IndividualFixture):
         diag = json.loads((outputs[0] / "statistical_diagnostics.json").read_text())
         self.assertEqual((diag["n_input"], diag["n_tests"], diag["n_excluded"]), (26, 25, 1))
         self.assertEqual(diag["analysis_origin"], "individual_gwas")
+        # Lambda GC of the t test: computed here from the p-values alone, and never applied to them.
+        rows = list(read_tsv(outputs[0] / "association_results.tsv"))
+        pvalues = np.array([float(row["pvalue"]) for row in rows])
+        observed = float(np.median(stats.norm.isf(pvalues / 2) ** 2))
+        self.assertAlmostEqual(
+            diag["lambda_gc"].pop("value"), observed / float(stats.norm.isf(0.25) ** 2), places=10
+        )
+        self.assertEqual(
+            diag["lambda_gc"],
+            {
+                "df": 1,
+                "status": "diagnostic_only",
+                "basis": "two-sided t-test p-values converted to 1-df chi-square values",
+            },
+        )
+        t_values = np.array([float(r["effect"]) / float(r["standard_error"]) for r in rows])
+        residual_df = json.loads((outputs[0] / "model.json").read_text())["residual_df"]
+        np.testing.assert_allclose(pvalues, 2 * stats.t.sf(np.abs(t_values), residual_df))
         self.assertIn(
             "Individual-level quantitative GWAS was run",
             (outputs[0] / "analysis_report.md").read_text(),

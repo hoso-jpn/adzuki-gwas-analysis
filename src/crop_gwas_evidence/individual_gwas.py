@@ -189,9 +189,14 @@ def run_individual_gwas(
             key: key for key in (*REQUIRED_COLUMNS, "effect_allele_frequency", "neg_log10_pvalue")
         },
     )
-    if binary:
-        # The score statistic is asymptotically chi-square with 1 df under the null model.
-        meta.update(chi_square_df=1, chi_square_basis="1-df score test of the logistic GLMM null")
+    # The score statistic is asymptotically chi-square with 1 df under the null model. The t test
+    # has no such statistic: its p-values are mapped to 1-df chi-square values, for lambda GC only.
+    meta.update(
+        chi_square_df=1,
+        chi_square_basis="1-df score test of the logistic GLMM null"
+        if binary
+        else "two-sided t-test p-values converted to 1-df chi-square values",
+    )
     rows: list[dict[str, Any]] = []
     associations: list[dict[str, Any]] = []
     for offset, index in enumerate(retained):

@@ -66,7 +66,7 @@ columnsに`neg_log10_pvalue`を追加する。正のpとlog-pが両方ある場�
 
 χ²への変換根拠がある場合だけmetadataに`chi_square_df`と`chi_square_basis`を指定する。
 指定がない場合、検定不明の場合、中央値が対応可能な数値範囲を超える場合はλGCを未評価にする。
-旧DryadのLRT df=1は流用しない。λGCでp値を再補正しない。
+旧DryadのLRT df=1は流用しない。個体別GWASのt検定では、p値を自由度1のχ²値に換算したことを`chi_square_basis`に記録する。λGCでp値を再補正しない。
 
 成果物はnormalized_summary/candidate_snps/excluded_rows TSV、Manhattan/QQ PNG、
 statistical_diagnostics.json、analysis_report.md、生成時来歴。candidate_snpsは周辺配列抽出へ
